@@ -21,7 +21,7 @@ the direct API stays the source of truth.
 <dependency>
     <groupId>io.cortexj</groupId>
     <artifactId>cortexj-spring-ai</artifactId>
-    <version>1.0.2</version>
+    <version>1.0.3</version>
 </dependency>
 ```
 
@@ -83,7 +83,7 @@ is documented on its own page: [Tool calling](tool-calling.md).
 <dependency>
     <groupId>io.cortexj</groupId>
     <artifactId>cortexj-spring-boot-starter</artifactId>
-    <version>1.0.2</version>
+    <version>1.0.3</version>
 </dependency>
 ```
 
@@ -142,7 +142,7 @@ Honest boundaries:
 <dependency>
     <groupId>io.cortexj</groupId>
     <artifactId>cortexj-langchain4j</artifactId>
-    <version>1.0.2</version>
+    <version>1.0.3</version>
 </dependency>
 ```
 

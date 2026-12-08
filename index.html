@@ -462,7 +462,7 @@
       let copiedReset;
       const syntax = value => {
         const safe = escapeHtml(value);
-        if(activeTab === 'maven') return safe.replace(/(&lt;\/?)([\w-]+)(&gt;)/g, '<span class="code-key">$1$2$3</span>').replace(/(1\.0\.0-RC1|cortexj-starter-java\d+)/g, '<span class="code-string">$1</span>');
+        if(activeTab === 'maven') return safe.replace(/(&lt;\/?)([\w-]+)(&gt;)/g, '<span class="code-key">$1$2$3</span>').replace(/(1\.0\.\d+(?:-[A-Za-z0-9]+)?|cortexj-starter-java\d+)/g, '<span class="code-string">$1</span>');
         if(activeTab === 'cli') return safe.split('\n').map(line => line.trim().startsWith('#') ? `<span class="code-comment">${line}</span>` : line.replace(/^(java)/, '<span class="code-key">$1</span>')).join('\n');
         return safe.replace(/("[^"\n]*")/g, '<span class="code-string">$1</span>').replace(/\b(import|public|class|static|void|try|new)\b/g, '<span class="code-key">$1</span>').replace(/\b(CortexJ|ModelHandle|ModelReference|GenerationResponse|GenerationRequest|TextGenerationCapability|String|System)\b/g, '<span class="code-type">$1</span>');
       };

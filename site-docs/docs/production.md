@@ -57,10 +57,10 @@ Verify before deployment:
 java -jar cortexj-cli-*.jar bundle verify ./release-bundle
 ```
 
-Checks: manifest present and parseable, schema major version supported
+Checks: manifest present (non-symlink) and parseable, schema major version supported
 (unknown majors fail verification; version-less legacy manifests read as
-1.x), every artifact file exists, declared size matches, declared sha256
-matches (tampering is reported explicitly), artifact paths
+1.x), every artifact file exists, declared `size` and `sha256` are present and
+match (missing checksums or tampering are reported explicitly), artifact paths
 stay inside the bundle (path-traversal safe). The exit code is non-zero on any issue.
 
 Run from a bundle offline — a bundle is itself a local repository:
@@ -155,9 +155,11 @@ isolates native code outside the JVM entirely.
 
 The `llamacpp` bridge is `STATELESS` — llama-server is a concurrent HTTP server, so
 concurrent generations on one `ModelHandle` overlap instead of serializing; each
-generation still pays its own request. Requests inherit no environment secrets: the
-spawned `llama-server` child gets an allowlisted environment (PATH/HOME/TMPDIR and
-`LLAMA_*` only).
+generation still pays its own request. SSE streaming uses a direct HTTP/1.1 socket
+with a 2 s poll interval and a 300 s idle ceiling, so long prompt prefills complete
+normally while `close()` and `cancel()` still unblock immediately. Requests inherit
+no environment secrets: the spawned `llama-server` child gets an allowlisted
+environment (PATH/HOME/TMPDIR and `LLAMA_*` only).
 
 ## Enterprise runtime policy
 
@@ -254,15 +256,19 @@ generations on a bounded pool with a ceiling:
 - generation parameters are range-checked (`temperature` in [0, 2],
     `max_tokens` in [1, 1000000], `top_p` in [0, 1]); unknown message
     roles and oversized batches fail with typed 400s;
-- a stuck unary generation answers 504 after
+- a stuck unary generation or `/v1/embeddings` call answers 504 after
     `cortexj.server.generateTimeoutMillis` (default 30 min);
-- saturation (streams or unary) answers 503 with `Retry-After`; the pool
-    widths and queue bounds are tunable (`cortexj.server.workers`,
-    `cortexj.server.maxQueuedRequests`, `cortexj.server.streamWorkers`);
+- slow-body (Slowloris) requests are aborted with 408 after
+    `cortexj.server.bodyReadTimeoutMillis` (default 30 s);
+- saturation (streams or unary) answers 503 with `Retry-After` (without throwing
+    into the HTTP dispatcher); the pool widths and queue bounds are tunable
+    (`cortexj.server.workers`, `cortexj.server.maxQueuedRequests`,
+    `cortexj.server.streamWorkers`);
 - `stop()` drains instead of dropping: the HTTP server stops with a grace
     period and the pools shut down orderly (`cortexj.server.stopGraceSeconds`,
     default 5) — restarting does not sever mid-stream responses;
-- bearer failures are throttled per IP (5 per 60 s → 60 s block, 429);
+- bearer failures are throttled per IP (5 per 60 s → 60 s block, 429; lockout
+    is checked before token comparison and tracked in a bounded 10,000-entry table);
 - non-loopback binds require plaintext-HTTP awareness: terminate TLS at a
     reverse proxy, the server itself speaks plain HTTP.
 

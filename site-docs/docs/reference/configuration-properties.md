@@ -28,7 +28,8 @@ Every verified setting in one table. Priority chain:
 | Server bind | `cortexj.server.bind` | — | — | Non-loopback bind without auth fails fast unless `cortexj.server.insecureBind=true` |
 | Server auth | `cortexj.server.auth` | `CORTEXJ_SERVER_AUTH` | — | Bearer token; constant-time compare, 5 failures/60 s per IP → 60 s block (429). CLI `--auth` warns (token visible in `ps`, prefer env) |
 | Server stream await | `cortexj.server.streamAwaitMillis` | — | — | Ceiling for holding an SSE exchange open; the upstream generation is cancelled on timeout/disconnect |
-| Server generate timeout | `cortexj.server.generateTimeoutMillis` | — | — | Ceiling for blocking unary generations (default 30 min); timeout answers 504 |
+| Server generate timeout | `cortexj.server.generateTimeoutMillis` | — | — | Ceiling for blocking unary generations and `/v1/embeddings` (default 30 min); timeout answers 504 |
+| Server body read timeout | `cortexj.server.bodyReadTimeoutMillis` | — | — | Slowloris watchdog for reading HTTP request bodies (default 30 s); timeout answers 408 |
 | Server stream workers | `cortexj.server.streamWorkers` | — | — | SSE pool size (default max(4, NCPU)); streams and unary have separate capacity (see [production](../production.md#embedded-server)) |
 | Server max body | `cortexj.server.maxBodyBytes` | — | — | JSON body cap (default 8 MB); larger bodies get 413 |
 | Probe wait | `cortexj.planner.probeWaitMillis` | — | — | Ceiling for joining an in-flight native probe (default 60 s) |
@@ -44,6 +45,7 @@ Every verified setting in one table. Priority chain:
 | Server workers | `cortexj.server.workers` | — | — | Unary request pool + admission width (default max(8, 2×NCPU)) |
 | Server queue bound | `cortexj.server.maxQueuedRequests` | — | — | Request queue depth (default max(64, workers)) |
 | Server stop grace | `cortexj.server.stopGraceSeconds` | — | — | Graceful drain on `stop()` — HTTP grace + orderly executor shutdown (default 5); no severed mid-stream responses on restart |
+| LibTorch shim SHA-256 | `libtorch.shimSha256` (config map) | `CORTEXJ_LIBTORCH_SHIM_SHA256` | — | Optional SHA-256 hex digest verified (constant-time) before `dlopen` in `cortexj-tensor-libtorch` |
 
 ## Locations
 

@@ -2,7 +2,7 @@
 
 The platform tracks below ship today as **incubating `0.x` modules**. This page
 documents the plan to promote each of them to **stable `1.0`** — track by track,
-in dependency order, without breaking the Runtime 1.0-RC1 contract or the
+in dependency order, without breaking the Runtime 1.0.x contract or the
 [ADR-016](https://github.com/okostiukevych/CortexJ/blob/main/docs/adr/ADR-016-track-boundaries.md)
 dependency boundaries. The umbrella tracking issue for the whole campaign is
 [#189](https://github.com/okostiukevych/CortexJ/issues/189).

@@ -92,6 +92,15 @@ prints on success. Sources with no convertible tensors are refused with
 `CORTEXJ-CONV-7002` — see [Converters](converters.md#gguf-f32-f16) for the
 exact semantics.
 
+## Training
+
+```bash
+java -jar cli/target/cortexj-cli-*.jar train <modelPath> --dataset <jsonl> [--format sft|text|chat] [--rank 8] [--out ./adapter]
+```
+
+Runs LoRA fine-tuning via the `TrainingJobs` API. Requires **Java 17+**; invoking
+`train` on a Java 8 or 11 JVM exits cleanly with code `2` and an actionable message.
+
 ## Serving
 
 ```bash

@@ -103,8 +103,9 @@ What happens per round:
    `ToolCall` records — this is what Spring's `ToolCallingManager` reads.
 3. The manager executes **your** callbacks; its conversation history (original
    messages + assistant echo + tool results) becomes the next round's prompt.
-4. You see the final answer; rounds are bounded by Spring's default tool-manager
-   limits, so a runaway tool fails with a typed error instead of hanging.
+4. You see the final answer; CortexJ bounds the loop at `16` rounds (`MAX_TOOL_ROUNDS`),
+   honors `returnDirect()`, and defers streaming tool-loop execution until `Flux`
+   subscription (`Flux.defer`), so a runaway tool fails with a typed error instead of hanging.
 
 Honest boundaries:
 

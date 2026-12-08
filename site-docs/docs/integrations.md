@@ -126,6 +126,9 @@ Honest boundaries:
 - Every bean is `@ConditionalOnMissingBean`: defining your own `CortexJ` platform
   or `ChatModel` disables the auto-configured one — the starter never fights your
   configuration.
+- `trust-policy` is matched case-insensitively; `memory-limit` and `max-artifact-bytes`
+  must be positive, and invalid paths or enum names fail fast at startup with
+  `ConfigurationException`.
 - An unresolvable `cortexj.model` fails application startup with a typed
   `CORTEXJ-` diagnostic instead of failing on the first call.
 - Proxy settings and event-listener registration stay with the direct builder API.
@@ -184,9 +187,10 @@ try (CortexJEmbeddingModel model = new CortexJEmbeddingModel(
 ```
 
 !!! note "Adapter scope"
-    Multimodal/system prompts beyond the last user message are not translated by the
-    adapter — use the direct CortexJ API for full `ChatMessage` control. As with the
-    Spring AI adapter, the constructor owns its platform unless you pass one.
+    The adapter translates full conversation history (`SystemMessage`, `UserMessage`
+    including multi-part text content, and `AiMessage`), `ChatRequestParameters`,
+    and streaming metadata (`TokenUsage` and `FinishReason`). As with the Spring AI
+    adapter, the constructor owns its platform unless you pass one.
 
 ## OpenTelemetry
 

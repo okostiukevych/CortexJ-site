@@ -24,6 +24,10 @@ Semantics (verified against real llama.cpp):
     writing a broken file — run the quantized model as is.
 - `general.file_type` keeps its declared type (`UINT32`) — a mismatch makes real
     llama.cpp reject the converted file.
+- Tensor data offsets are **64-byte aligned** (`general.alignment = 64`) with
+    inter-tensor zero-padding across all GGUF writers (float converter,
+    Safetensors→GGUF, LoRA adapter export, and LoRA merge), and Q4/Q5 blocks use
+    GGML split-half nibble layout matching `llama.cpp`.
 
 Every conversion produces a provenance manifest: sha256 of the output and the
 converted tensor counts. The source file is never modified.

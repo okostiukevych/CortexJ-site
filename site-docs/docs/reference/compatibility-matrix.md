@@ -39,9 +39,18 @@ means a new row with declared viable providers, and the KPI harness settles
 whether the planner agrees. If you find a real-world combination the planner
 handles badly, the fix starts with adding the row to the matrix.
 
+## Tensor and Autograd 1.0.4
+
+| Provider | Minimum JDK | Contract |
+| --- | --- | --- |
+| CPU | 21 | Stable F32, dense row-major |
+| Vector | 21 | Stable F32, enable `--add-modules jdk.incubator.vector` |
+| LibTorch | 25 | Experimental, separate native shim |
+
+HAT is an experimental proposal. [Tensor setup and examples](../platform/tensor.md).
+
 ## Related
 
 - [Measured performance](performance.md) — the live-runtime KPI numbers.
 - [API stability](api-stability.md) — what the 0.x/1.0 labels promise.
-- [Platform tracks](../platform/index.md) — the incubating tracks that sit
-  behind the runtime.
+- [Platform tracks](../platform/index.md) — the maturity of each optional track.

@@ -1,10 +1,24 @@
 # API stability
 
-CortexJ follows semantic versioning. The contract surface is split into four tiers,
+CortexJ follows semantic versioning. The Runtime contract surface is split into four tiers,
 with the boundary between them enforced by JPMS module boundaries and the `jpms`
 build profile (multi-release module-info jars).
 
-## Stability tiers
+## Tensor and Autograd on JDK 21+
+
+[ADR-035](https://github.com/okostiukevych/CortexJ/blob/main/docs/adr/ADR-035-tensor-autograd-promotion.md)
+defines the stable 1.0.4 contract independently of Runtime.
+
+| Surface | Guarantee |
+| --- | --- |
+| Tensor API and backend SPI | Dense row-major F32 CPU tensors, checked shapes, broadcasting, independent view lifetimes and CJTENSOR v1 persistence |
+| CPU and Vector | Shared provider TCK and numerical tolerances. Vector requires `--add-modules jdk.incubator.vector`. |
+| Autograd | Gradient accumulation, hooks, replay and detection of changes to saved values |
+
+LibTorch and HAT remain experimental. The contract excludes `TensorStorage`,
+raw native handles, F64 and GPU execution. NN belongs to Research.
+
+## Runtime stability tiers
 
 | Tier | Packages | Stability guarantee |
 |---|---|---|
@@ -29,22 +43,18 @@ that ships its converter set.
 
 ## Binary compatibility checks in CI
 
-The `compat` Maven profile runs `japicmp` binary-compatibility checks against a
-published baseline once a non-snapshot release exists:
+The JDK 25 `compat` job compares Runtime API, SPI, model and planner with
+1.0.3. Tensor has its own published baseline, 1.0.4. All six Tensor artifacts
+participate in the binary check, including the experimental LibTorch bridge.
+The provider guarantees above apply to CPU and Vector.
 
-```bash
-mvn -Pcompat verify -Dcortexj.api.baseline=1.0.3
+```sh
+mvn -B -Pcompat verify -pl api,spi,model,planner,tensor/autograd,tensor/tensor-vector,tensor/tensor-libtorch,tck/tensor -am \
+  -Dcortexj.compat.skip=false -Dcortexj.api.baseline=1.0.3
 ```
 
-Since the first GA release the profile is enforced in CI (the `compat` job runs
-japicmp against the latest published baseline in the CortexJ Maven repository):
-CI fails on any binary-breaking change to the Public API tier without a major
-bump. The current baseline is 1.0.3; adjust the property when the next release
-lands:
-
-```bash
-mvn -Pcompat verify -Dcortexj.api.baseline=1.0.3 -Dcortexj.compat.skip=false
-```
+CI also removes `Tensor.isView()` from a disposable copy and requires
+japicmp to report `METHOD_REMOVED`.
 
 ## What may change
 

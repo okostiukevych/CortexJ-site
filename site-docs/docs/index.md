@@ -31,9 +31,10 @@ chosen execution path was selected.
 - **Integrations** — Spring AI, LangChain4j and OpenTelemetry adapters.
 - **Production-ready** — model lockfiles, verified air-gap bundles, offline
     deployment, trust policies and observability metrics.
-- **The platform around it** — Lab/Notebook, Data, Experiments, Training/PEFT,
-    Tensor/Autograd and Research tracks ship as incubating modules (see
-    [Platform tracks](platform/index.md)).
+- **[Tensor and Autograd 1.0.4](platform/tensor.md)** — stable F32 CPU and
+    Vector operations, gradients and checkpoints on JDK 21+.
+- **[Other platform tracks](platform/index.md)** — Lab, Data, Experiments,
+    Training and Research are incubating.
 
 ## Where to go next
 

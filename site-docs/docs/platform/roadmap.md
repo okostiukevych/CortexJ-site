@@ -1,33 +1,24 @@
 # Track graduation roadmap
 
-The platform tracks below ship today as **incubating `0.x` modules**. This page
-documents the plan to promote each of them to **stable `1.0`** — track by track,
-in dependency order, without breaking the Runtime 1.0.x contract or the
-[ADR-016](https://github.com/okostiukevych/CortexJ/blob/main/docs/adr/ADR-016-track-boundaries.md)
-dependency boundaries. The umbrella tracking issue for the whole campaign is
-[#189](https://github.com/okostiukevych/CortexJ/issues/189).
-
-!!! warning "Sequencing, not scheduling"
-    The phases below are ordered by dependency, not by calendar. No dates are
-    promised: a track graduates only when every gate is closed and CI-verified,
-    and the maturity label changes only at the moment the `<track>-1.0.0` tag is
-    published.
+[Tensor and Autograd 1.0.4](tensor.md) is stable for CPU and Vector.
+Each track has independent release criteria and versioning.
+[#189](https://github.com/okostiukevych/CortexJ/issues/189) records the
+campaign. Maturity labels change after publication and artifact verification.
 
 ## Status today
 
 | Track | Maturity | Graduation scope |
 |---|---|---|
-| Runtime / inference | beta (1.0.3) | not in scope — already the production product |
-| Data | incubating | **pilot promotion** — smallest closed contract |
-| Experiments | incubating | early promotion, after Data process is proven |
+| Runtime / inference | stable 1.0.3 | independent Runtime release line |
+| Data | incubating | adapter conformance and fingerprints |
+| Experiments | incubating | store contracts and retention |
 | Lab / Notebook | incubating | renderers, protocol conformance, cleanup, OS matrix |
-| Tensor / Autograd | incubating | the largest gate: op conformance, gradient suite, serialization |
+| Tensor / Autograd | **stable 1.0.4** | CPU, Vector, gradients and CJTENSOR v1 |
 | Train / PEFT | incubating | checkpoint/resume, precision semantics, provenance capture |
-| Research | incubating | first: publish its Definition of Done (a documentation gap today) |
+| Research | incubating | cards, citations, storage and benchmark reproducibility |
 
 See the [platform overview](index.md) for what each track contains today and the
-[API stability tiers](../reference/api-stability.md) for what the 0.x label
-means contractually.
+[API stability tiers](../reference/api-stability.md) for the guarantees of each release.
 
 ## What "graduation" means — the promotion gate
 
@@ -39,8 +30,7 @@ contract:
    (promoted or moved; recorded in the [API stability](../reference/api-stability.md) doc).
 2. A TCK contract exists for every public SPI of the track and runs against all
    registered providers in CI.
-3. The track publishes its own semver `1.0.0` (it stops inheriting the reactor
-   root version).
+3. The track publishes a stable version independently of the reactor root.
 4. Binary compatibility is enforced per track (japicmp baseline): a
    breaking change fails CI without a major bump.
 5. A smoke/demo is green in CI for the track.
@@ -50,7 +40,7 @@ contract:
    issue numbers.
 8. A scope-gate report confirms no claim exceeds what tests prove.
 
-## Sequencing
+## Original campaign plan
 
 | Phase | Work | Key gate closed | Issues |
 |---|---|---|---|
@@ -58,7 +48,7 @@ contract:
 | Data (pilot) | all 8 adapters through `DataSourceContract`; cross-adapter fingerprint determinism | first promotion — the process itself is validated | [#195](https://github.com/okostiukevych/CortexJ/issues/195)–[#197](https://github.com/okostiukevych/CortexJ/issues/197) |
 | Experiments | store TCK, provenance schema versioning, retention policy | second promotion | [#198](https://github.com/okostiukevych/CortexJ/issues/198)–[#201](https://github.com/okostiukevych/CortexJ/issues/201) |
 | Lab / Notebook | chart/image renderers, cancellation & cleanup tests, Jupyter wire-protocol conformance, env manifest + export smoke, 3-OS CI matrix | maturity gate point-by-point | [#202](https://github.com/okostiukevych/CortexJ/issues/202)–[#207](https://github.com/okostiukevych/CortexJ/issues/207) |
-| Tensor / Autograd | golden fixtures ≥25 ops, CPU + Vector backend conformance, shape/broadcast property tests, gradient suite, memory lifecycle, serialization, MLP demo | maturity gate point-by-point — the largest gate | [#208](https://github.com/okostiukevych/CortexJ/issues/208)–[#217](https://github.com/okostiukevych/CortexJ/issues/217) |
+| Tensor / Autograd | golden fixtures ≥25 ops, CPU + Vector backend conformance, shape/broadcast property tests, gradient suite, memory lifecycle, serialization, MLP demo | CPU, Vector and Autograd released in 1.0.4 | [#208](https://github.com/okostiukevych/CortexJ/issues/208)–[#217](https://github.com/okostiukevych/CortexJ/issues/217) |
 | Train / PEFT | backend TCK (DJL + remote), E2E checkpoint/resume determinism, memory planner fail-early, explicit mixed-precision semantics, full provenance capture, fail-fast combos | maturity gate point-by-point | [#218](https://github.com/okostiukevych/CortexJ/issues/218)–[#224](https://github.com/okostiukevych/CortexJ/issues/224) |
 | Research | card schema + store SPI + TCK, citations & rendering, benchmark-harness demo | ratified DoD of its own | [#225](https://github.com/okostiukevych/CortexJ/issues/225)–[#227](https://github.com/okostiukevych/CortexJ/issues/227) |
 
@@ -78,18 +68,16 @@ the stabilized Tensor/Autograd contract.
   and resource cleanup is test-verified, the Jupyter wire protocol has a
   conformance suite, exported notebook → Maven projects build green in CI, and
   the kernel is verified on ubuntu/macos/windows.
-- **Tensor / Autograd** — the CPU reference backend moves from zero tests to a
-  full conformance suite with golden fixtures from a trusted reference; the same
-  suite then gates the Vector backend; memory ownership, serialization format
-  and broadcast semantics become documented contracts.
+- **Tensor / Autograd** — CPU and Vector pass the shared suite. [ADR-035](https://github.com/okostiukevych/CortexJ/blob/main/docs/adr/ADR-035-tensor-autograd-promotion.md)
+  defines ownership, serialization and gradient behavior. LibTorch and HAT
+  remain experimental.
 - **Train** — a real fine-tune job (LoRA, synthetic data, CPU) proves
   train → checkpoint → resume with documented numerical tolerance; unsupported
   backend/precision combos fail before expensive execution; every run captures a
   complete provenance manifest (dataset hash, model revision, hyperparameters,
   seed).
-- **Research** — first, a proper Definition of Done is written down
-  (today's known gap); then cards, citations and the benchmark harness are
-  stabilized on contract terms.
+- **Research** — qualify cards, citations and the benchmark harness against
+  the approved criteria.
 
 ## How progress is tracked
 

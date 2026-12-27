@@ -1,87 +1,70 @@
 # Tensor & Autograd
 
-The Tensor track, Autograd and NN modules give the JVM an
-engine-neutral math stack: tensors with a backend SPI, a tape-based gradient
-graph with differential tests, and composable neural modules. Modules:
-`cortexj-tensor-api` + backends, `cortexj-autograd`, `cortexj-nn`.
+[Tensor and Autograd 1.0.4](https://github.com/okostiukevych/CortexJ/releases/tag/tensor-1.0.4)
+is stable for dense row-major F32 tensors on CPU with JDK 21 or newer.
+[ADR-035](https://github.com/okostiukevych/CortexJ/blob/main/docs/adr/ADR-035-tensor-autograd-promotion.md)
+records the scope and verification results.
 
-## Tensors
+## Maven setup
 
-`Tensor`, `Shape`, `DType`, `Device`, `Layout` and the `TensorBackend` SPI.
-Tensors are `AutoCloseable` — close what you create.
+Use the [CortexJ Maven repository](https://okostiukevych.github.io/CortexJ-maven/).
+Pin `io.cortexj:cortexj-tensor-cpu:1.0.4` and `io.cortexj:cortexj-autograd:1.0.4`.
+Both bring in `cortexj-tensor-api`. The optional `cortexj-bom:1.0.4-RC2`
+selects these versions alongside the unchanged 1.0.4-RC1 tracks.
 
-```java
-TensorBackend cpu = new CpuBackend();
-Tensor a = cpu.create(new double[]{1, 2, 3, 4}, Shape.of(2, 2), DType.F32, Device.CPU);
-Tensor b = cpu.create(new double[]{5, 6, 7, 8}, Shape.of(2, 2), DType.F32, Device.CPU);
+## Differentiate a square
 
-Tensor c = cpu.matmul(a, b);
-c.get(0, 1);          // scalar read by index
-c.toArray();          // copy out (never the internal storage)
-c.isView();           // views alias parent storage: closing a view never frees the parent
-```
-
-### Backend operations
-
-Every backend implements the same surface (parity-checked):
-
-- creation: `create`, `zeros`, `fill`, `random` (seeded, reproducible);
-- math: `matmul`, `batchMatmul`, `add`, `mul`, `sum`, `mean`;
-- activations: `relu`, `softmax`, `sigmoid`, `tanh`, `gelu`;
-- normalization: `layerNorm`;
-- indexing: `gather`, `scatter`;
-- shape: `reshape`, `transpose`.
-
-### Backends
-
-| Backend | Module | Role |
-|---|---|---|
-| CPU reference | `cortexj-tensor-cpu` | the correctness baseline — plain Java, runs everywhere |
-| Vector | `cortexj-tensor-vector` | Java Vector API path (JIT-vs-vector trade-offs are benchmarked honestly; raw backend numbers are never attributed to the platform) |
-| LibTorch | `cortexj-tensor-libtorch` | optional native bridge (PyTorch interop); skips loudly without the native engine |
-
-The **conformance suite** runs every backend against the same parity checks
-(`TensorConformanceTest`): a backend that disagrees with the reference fails its
-tests, not your training.
-
-## Autograd
-
-`cortexj-autograd` is a tape-based graph: operations record nodes, `backward()`
-walks the tape and populates `Variable.grad()`.
+For a scalar input of 2, the derivative of its square is 4.
 
 ```java
-Autograd autograd = new Autograd(BACKEND);
-Variable w1 = autograd.variable(new double[]{0.3, -0.2}, Shape.of(2));
-Variable b1 = autograd.variable(new double[]{0.1, 0.1}, Shape.of(2));
-Variable w2 = autograd.variable(new double[]{0.5, -0.4}, Shape.of(2));
-Variable x  = autograd.constant(new double[]{1.0, 1.0}, Shape.of(2));
+import io.cortexj.autograd.Autograd;
+import io.cortexj.tensor.Shape;
+import io.cortexj.tensor.cpu.CpuBackend;
 
-// a tiny MLP: x -> linear(w1, b1) -> relu -> linear(w2)
-Variable hidden = autograd.relu(autograd.add(autograd.mul(w1, x), b1));
-Variable output = autograd.mul(w2, hidden);
-Variable loss   = autograd.mean(output);
-
-autograd.backward(loss);
-// w1.grad(), w2.grad(), b1.grad() now hold the gradients
+class Square {
+    public static void main(String[] args) {
+        var ag = new Autograd(new CpuBackend());
+        var x = ag.variable(new double[]{2}, Shape.of(1));
+        try (var input = x.data()) {
+            var loss = ag.mul(x, x);
+            try (var output = loss.data()) {
+                ag.backward(loss);
+                System.out.println(x.grad()[0]); // 4.0
+                ag.clearTape();
+            }
+        }
+    }
+}
 ```
 
-Operations: `variable` / `constant` (graph entry), `add`, `mul`, `matmul`,
-`sum`, `mean`, `softmax`, `relu`, plus:
+Repeated backward passes accumulate leaf gradients. Call `x.zeroGrad()` to
+start a fresh accumulation window. Keep saved tensors open and unchanged
+until the last pass. A write through a view can invalidate the graph.
+Autograd reports `CORTEXJ-TENSOR-0006` before changing gradients.
+Recompute the forward pass after updating the weights.
 
-- **custom gradient rules** — `record(output, inputs, backwardFn)` registers
-    your own backward for any composite op;
-- **detach** — cut a subgraph out of gradient tracking;
-- **no-grad scopes and gradient hooks** — `AutogradPolicies`
-    (`AutogradPoliciesTest` pins the contract);
-- **tape lifecycle** — `clearTape()` between iterations.
+## Backends and ownership
 
-Correctness is **differential**: every op's gradients are compared against
-finite-difference references within tolerance (`AutogradDifferentialTest`) —
-the suite that lets you trust the numbers.
+| Backend | Status | Setup |
+| --- | --- | --- |
+| CPU | Stable | Pure Java reference implementation |
+| Vector | Stable | Add `io.cortexj:cortexj-tensor-vector:1.0.4`, use `io.cortexj.tensor.vector.VectorBackend` and pass `--add-modules jdk.incubator.vector` to the compiler and JVM |
+| LibTorch | Experimental | Native bridge, [qualification pending](https://github.com/okostiukevych/CortexJ/issues/288) |
+| HAT | Experimental | [GPU research proposal](https://github.com/okostiukevych/CortexJ/issues/273) |
+
+CPU and Vector implement the same `TensorBackend` contract. Vector uses
+SIMD for matrix multiplication and sum. The shared test suite is available
+as `io.cortexj:cortexj-tensor-tck:1.0.4` in test scope.
+
+Close every ordinary result. Slices, reshapes and same-device transfers
+share storage with independent lifetimes. A detached variable borrows the
+original handle. Use `toArray()` to get a copy.
+See the [ownership guide and numerical tolerances](https://github.com/okostiukevych/CortexJ/blob/main/tensor/README.md)
+for details on broadcasting, saved values and CJTENSOR v1.
 
 ## NN modules
 
-`cortexj-nn` provides the module API — parameter registration, reusable layers,
+The Research module `cortexj-nn` provides the module API — parameter registration, reusable layers,
 state-dict round-trip, train/eval mode:
 
 - `Linear` — the dense layer with weight/bias parameters;
@@ -90,14 +73,6 @@ state-dict round-trip, train/eval mode:
 - **authoring custom modules in user code** — `ModuleAuthoringTest` implements a
     custom attention-style scoring module with parameters, state-dict
     round-trip and train/eval mode *without any framework changes*.
-
-## The stack in one picture
-
-```text
-nn modules  →  autograd (tape, gradients)  →  tensor backends (CPU/Vector/LibTorch)
-                     ↓                                   ↓
-             training (LoRA, plans)              parity conformance
-```
 
 ## Next steps
 

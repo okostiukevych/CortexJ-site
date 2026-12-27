@@ -1,56 +1,58 @@
 # Training & PEFT
 
-The Training track is a unified JVM training API over pluggable
-backends, with LoRA as the practical adaptation path and standard safetensors as
-the interop container. Modules: `cortexj-train-api`,
-`cortexj-train-peft`, backend modules (`cortexj-train-djl`, `cortexj-train-remote`)
-and `cortexj-train-multinode` (distributed).
+Train is **incubating**. Use JDK 17 or newer for the core API and JDK 21
+for multinode training. The Java optimizer checkpoint and native decoder
+checkpoint have separate formats.
 
-## The training contract
+## Choose an execution path
+
+| Entry point | Supported workload | Output |
+| --- | --- | --- |
+| `TrainingJobs.fit(plan, listener)` | Rank-one update to a scalar CPU projection using DJL or an explicitly configured Remote worker | CJTENSOR optimizer state, per-step metrics and provenance |
+| `TrainingJobs.start(request)` with `lmData` and `lora` | DJL CPU decoder training with AdamW and masked causal loss | Layer adapters, PEFT configuration and decoder checkpoint |
+| `TrainingJobs.start(request)` with scalar data | Tiny DJL linear network with SGD and mean squared error | First layer delta and a block checkpoint |
+
+The generic Remote URL advertises partial support. GPU, QLoRA and full
+pretraining are outside these paths. CPU uses F32 projections. Strict
+F16 and BF16 policies fail. Explicit fallback permits F32.
+
+## Build a rank-one plan
+
+Use `io.cortexj:cortexj-train-api` with the matching Train version.
+Supply the fingerprint of the actual data and a pinned base revision.
+The following class is also compiled by the external Maven consumer.
 
 ```java
-public interface Trainer {
-    TrainingPlan plan();
-    TrainingResult fit(TrainingPlan plan);
+import io.cortexj.train.Device;
+import io.cortexj.train.TrainingData;
+import io.cortexj.train.TrainingPlan;
+import io.cortexj.train.TrainingRequest;
+import io.cortexj.train.TrainingStrategy;
+import io.cortexj.train.standard.Loss;
+import io.cortexj.train.standard.Standard;
+
+class RatingPlan {
+    static TrainingPlan create(String fingerprint, TrainingData data) {
+        var request = TrainingRequest.builder()
+                .model("mean-rating").dataset(fingerprint).data(data)
+                .strategy(TrainingStrategy.LORA).epochs(5).learningRate(0.05)
+                .parameter("adapterMode", "rank-one-v1")
+                .parameter("revision", "unit-projection-v1")
+                .parameter("seed", "42").build();
+        return new TrainingPlan(request, Standard.adamW(request.learningRate()),
+                Loss.meanSquaredError(), null, null, null, null, Device.CPU);
+    }
 }
 ```
 
-`TrainingPlan` composes everything a run needs:
-
-| Component | Role |
-|---|---|
-| `TrainingRequest` | model, dataset, strategy (`LORA` / `QLORA` / `FULL`), epochs, learning rate, device, free-form parameters |
-| `Optimizer` | SGD (with momentum) or AdamW |
-| `LossFunction` | cross-entropy, mean squared error |
-| `LearningRateSchedule` | constant, warmup-decay |
-| `CheckpointPolicy` | every-N-steps with retention |
-| `EvaluationPolicy` | early stopping, cadence |
-| `MixedPrecisionPolicy` | where the backend supports it |
-| `TrainingData` | the batches (from [Data](data.md)) |
-
-Standard implementations live in `io.cortexj.train.standard`:
-
-```java
-TrainingPlan plan = new TrainingPlan(
-        TrainingRequest.builder()
-                .model("company/model")
-                .dataset("fingerprint-or-path")
-                .strategy(TrainingStrategy.LORA)
-                .epochs(3)
-                .learningRate(2e-4)
-                .build(),
-        Standard.adamW(2e-4),
-        Loss.crossEntropy(),
-        Standard.warmupDecay(100, 10_000, 2e-4),
-        Standard.checkpointEvery(500, 2),
-        Standard.earlyStopping(3),
-        MixedPrecisionPolicy.OFF,
-        Device.CPU);
-```
-
-`TrainingResult` carries the artifact path, captured metrics and a provenance
-holder (dataset fingerprint, seeds, checksums) — the same shape
-[Experiments](experiments.md) store.
+Pass the plan to `new TrainingJobs(List.of(new DjlTrainingBackend())).start(plan)`
+with the DJL PyTorch engine installed. Setting `resumeFrom` to the first
+result’s checkpoint runs five **additional** epochs. With `fit`, an
+`ExperimentTrainingListener` can record losses before training finishes.
+The scalar path uses a checkpointable optimizer, fixed full-batch updates
+and a final checkpoint. Supply native settings on the request for decoder
+training. Arbitrary Java schedules, evaluation and retention policies
+cannot be passed through to a native loop.
 
 ## LoRA (PEFT)
 
@@ -67,6 +69,7 @@ float[][] b = {{1.0f, 0.0f}, {0.25f, 0.5f}, {0.0f, 2.0f}};
 LoRAAdapter adapter = new LoRAAdapter("q_proj", 2, 3, config, a, b);
 
 // 3. merge: W' = W + (alpha/rank)·B·A — the base matrix stays untouched
+float[][] baseWeights = {{1, 2}, {3, 4}, {5, 6}};
 float[][] merged = adapter.merge(baseWeights);
 ```
 
@@ -80,25 +83,27 @@ float[][] merged = adapter.merge(baseWeights);
 LoRASafetensors.write(adapter, Path.of("adapter_model.safetensors"),
         Map.of("note", "my first adapter"));
 
-// read it back (also from foreign tooling's output)
+// Read the CortexJ adapter and its configuration together.
 LoRAAdapter read = LoRASafetensors.read(Path.of("adapter_model.safetensors"));
 ```
 
-- The container is ordinary safetensors: `adapter.A` / `adapter.B` tensors plus
-    a `__metadata__` sidecar.
-- Foreign adapter naming fails **typed with a clear message**, never silently
-    (`LoRASafetensorsInteropTest` pins the contract).
-- GGUF-side merge, dequant/requant converters and the
-    [Safetensors→GGUF converter](../converters.md#safetensors-gguf) complete the
-    deployment path.
+The CortexJ safetensors layout uses `adapter.A` and `adapter.B`. Export
+`adapter_model.safetensors` together with `adapter_config.json`. The reader
+checks the sidecar against the embedded configuration. Other tensor naming
+schemes require conversion. For a scalar training result, call
+`LoRASafetensors.exportRankOne(result, directory)` and pass its manifest
+to `TrainingContracts.verifyArtifacts(manifest, directory)` before loading.
 
-## Live fine-tuning
+## Decoder recovery
 
-The full path (DJL PyTorch engine → trained delta → safetensors container →
-checksum → provenance) is exercised by `DjlLiveTrainingTest`, which **skips
-loudly** without the engine artifacts — the API surface and LoRA math are the
-verified 0.x scope, the live engine run is opt-in. No PyTorch-replacement
-claims: the goal is interop.
+Use a directory containing the base configuration and safetensors weights.
+Keep the same token IDs, masks, targets, seed, split and optimizer settings.
+Set `resumeFrom` to the saved `checkpoint-0` directory. The decoder saves
+weights, both AdamW moments and global counters at epoch boundaries.
+Each epoch flushes its final gradient group at its actual size.
+Older weight-only checkpoints cannot resume an optimizer trajectory.
+The [Train guide](https://github.com/okostiukevych/CortexJ/blob/main/train/README.md)
+describes the tested environments and remaining release checks.
 
 ## Distributed training
 
@@ -114,9 +119,10 @@ Tensor and pipeline parallelism are future scope on the roadmap.
 
 ## The full chain
 
-Dataset → fingerprint → experiment → LoRA → merge → provenance → model lockfile
-→ Runtime deployment: the `cortexj-example-north-star` demo runs this
-deterministically on CPU — see [the platform overview](index.md).
+The North Star example learns a scalar projection from review ratings,
+resumes it and exports real weights, configuration and checksums. Its
+integration test loads a graph containing the merged weight via ONNX
+Runtime. The separate GGUF test needs a compatible local model and llama.cpp.
 
 ## Next steps
 

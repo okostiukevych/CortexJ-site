@@ -24,14 +24,12 @@ Train and Research continue to evolve.
 
 ## The reference chain
 
-The tracks compose into one deterministic chain — the `cortexj-example-north-star`
-demo runs it green on CPU-only machines:
+The North Star example exercises the scalar CPU training path. Its
+integration test checks inference against an uninterrupted control.
 
 ```text
-CSV dataset → typed Frame → fingerprint → batches/split
-    → reproducible experiment (revision, dataset hash, seeds embedded)
-    → LoRA adapter → merge (base untouched) → safetensors round-trip
-    → provenance manifest → model lockfile → Runtime deployment
+CSV ratings → fingerprint → experiment → rank-one training → checkpoint
+    → resume → safetensors and configuration → lockfile → ONNX Runtime test
 ```
 
 ## Where to go

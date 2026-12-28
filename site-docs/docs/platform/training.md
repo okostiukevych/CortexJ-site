@@ -1,8 +1,26 @@
 # Training & PEFT
 
-Train is **incubating**. Use JDK 17 or newer for the core API and JDK 21
-for multinode training. The Java optimizer checkpoint and native decoder
-checkpoint have separate formats.
+[Train and PEFT 1.0.4](https://github.com/okostiukevych/CortexJ/releases/tag/train-1.0.4)
+is **stable for CPU F32 LoRA**. [ADR-036](https://github.com/okostiukevych/CortexJ/blob/main/docs/adr/ADR-036-train-peft-promotion.md)
+covers scalar projection training, the DJL decoder, checkpoint recovery and
+verified adapter export. The core API requires JDK 17+. The native decoder
+was verified on JDK 21 with macOS arm64, DJL 0.39.0 and PyTorch CPU 2.7.1.
+
+## Install from Maven
+
+Use [CortexJ Maven](https://okostiukevych.github.io/CortexJ-maven/) and
+import `io.cortexj:cortexj-bom:1.0.4-RC3` or pin each Train module at
+`1.0.4`. The BOM manages both Train and Tensor at 1.0.4 and retains
+Runtime dependencies at 1.0.4-RC1.
+
+- Add `io.cortexj:cortexj-train-api` and `io.cortexj:cortexj-train-peft`.
+- For DJL add `cortexj-train-djl`, the PyTorch engine and its native CPU
+  library. For scalar projections through an explicit worker use
+  `cortexj-train-remote` and `RemoteTrainingBackend.adapterWorker(uri)`.
+- For step metrics add `cortexj-train-experiments`. Add
+  `cortexj-experiments-local` when using `LocalExperimentStore`. The listener
+  receives metrics during training and the stored record becomes visible
+  when the experiment closes.
 
 ## Choose an execution path
 
@@ -10,11 +28,12 @@ checkpoint have separate formats.
 | --- | --- | --- |
 | `TrainingJobs.fit(plan, listener)` | Rank-one update to a scalar CPU projection using DJL or an explicitly configured Remote worker | CJTENSOR optimizer state, per-step metrics and provenance |
 | `TrainingJobs.start(request)` with `lmData` and `lora` | DJL CPU decoder training with AdamW and masked causal loss | Layer adapters, PEFT configuration and decoder checkpoint |
-| `TrainingJobs.start(request)` with scalar data | Tiny DJL linear network with SGD and mean squared error | First layer delta and a block checkpoint |
+| `TrainingJobs.start(request)` with scalar data | Example outside the stable contract. Tiny DJL linear network with SGD and mean squared error | First layer delta and a block checkpoint |
 
 The generic Remote URL advertises partial support. GPU, QLoRA and full
 pretraining are outside these paths. CPU uses F32 projections. Strict
-F16 and BF16 policies fail. Explicit fallback permits F32.
+F16 and BF16 policies fail. Explicit fallback permits F32 for scalar plans.
+The decoder requires F32. GRPO and DPO remain experimental.
 
 ## Build a rank-one plan
 
@@ -103,9 +122,13 @@ weights, both AdamW moments and global counters at epoch boundaries.
 Each epoch flushes its final gradient group at its actual size.
 Older weight-only checkpoints cannot resume an optimizer trajectory.
 The [Train guide](https://github.com/okostiukevych/CortexJ/blob/main/train/README.md)
-describes the tested environments and remaining release checks.
+describes the tested environments. Keep the CPU thread count fixed when
+resuming a run. On SmolLM2-135M, two epochs plus three matched five
+uninterrupted epochs across 20 step losses and 61 exported files.
 
 ## Distributed training
+
+Distributed training remains experimental and requires JDK 21 for multinode use.
 
 `cortexj-train-multinode` implements data-parallel scale-out over ZeroMQ:
 

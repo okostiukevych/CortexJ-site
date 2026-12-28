@@ -49,6 +49,17 @@ handles badly, the fix starts with adding the row to the matrix.
 
 HAT is an experimental proposal. [Tensor setup and examples](../platform/tensor.md).
 
+## Train and PEFT 1.0.4
+
+| Path | Environment | Verified behavior |
+| --- | --- | --- |
+| Scalar CPU LoRA | JDK 17+ | DJL or explicit Remote projection worker, CJTENSOR resume and verified export |
+| DJL decoder | JDK 21, macOS arm64, DJL 0.39.0, PyTorch CPU 2.7.1 | F32 AdamW, decoder.v2 recovery, SmolLM2-135M V/O adapters and Q8_0 deployment |
+
+Exact replay requires the same execution settings and inputs. This scope
+excludes GPU, QLoRA, native half precision, general remote job submission
+and distributed training. See the [Train guide](../platform/training.md).
+
 ## Related
 
 - [Measured performance](performance.md) — the live-runtime KPI numbers.

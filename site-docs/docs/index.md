@@ -33,8 +33,10 @@ chosen execution path was selected.
     deployment, trust policies and observability metrics.
 - **[Tensor and Autograd 1.0.4](platform/tensor.md)** — stable F32 CPU and
     Vector operations, gradients and checkpoints on JDK 21+.
-- **[Other platform tracks](platform/index.md)** — Lab, Data, Experiments,
-    Training and Research are incubating.
+- **[Train and PEFT 1.0.4](platform/training.md)** — stable CPU F32 LoRA,
+    checkpoint recovery and verified adapter export.
+- **[Other platform tracks](platform/index.md)** — Lab, Data, Experiments
+    and Research are incubating.
 
 ## Where to go next
 

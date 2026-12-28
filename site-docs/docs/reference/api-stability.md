@@ -4,6 +4,23 @@ CortexJ follows semantic versioning. The Runtime contract surface is split into 
 with the boundary between them enforced by JPMS module boundaries and the `jpms`
 build profile (multi-release module-info jars).
 
+## Train and PEFT 1.0.4
+
+[ADR-036](https://github.com/okostiukevych/CortexJ/blob/main/docs/adr/ADR-036-train-peft-promotion.md) defines the stable CPU F32 contract.
+The core API requires JDK 17+. The DJL decoder was verified on JDK 21
+with macOS arm64 and the PyTorch CPU engine.
+
+| Surface | Stable contract |
+| --- | --- |
+| `io.cortexj.train` and `io.cortexj.train.standard` | Trainer interface, plan construction, TrainingJobs, checkpointable AdamW, precision negotiation, memory estimates, listeners and provenance verification |
+| `TrainingBackend` and `AdapterTraining.Provider` | Support reporting, early rejection and scalar projections. DJL and the Remote projection worker pass `io.cortexj.train.tck.TrainingBackendContract`. |
+| `io.cortexj.train.peft` | LoRA factors, scaling, merge and CortexJ safetensors with the configuration sidecar |
+| DJL CPU decoder | Masked loss and LoRA, epoch-boundary decoder.v2 recovery, input identity and verified per-layer export |
+
+Exact replay requires matching inputs, policies, engine and thread settings.
+General remote job submission, native half precision, GPU, distributed
+training, alignment and arbitrary PyTorch interchange are outside this scope.
+
 ## Tensor and Autograd on JDK 21+
 
 [ADR-035](https://github.com/okostiukevych/CortexJ/blob/main/docs/adr/ADR-035-tensor-autograd-promotion.md)
@@ -46,14 +63,16 @@ that ships its converter set.
 The JDK 25 `compat` job compares Runtime API, SPI, model and planner with
 1.0.3. Tensor has its own published baseline, 1.0.4. All six Tensor artifacts
 participate in the binary check, including the experimental LibTorch bridge.
-The provider guarantees above apply to CPU and Vector.
+Train uses a separate published 1.0.4 baseline for all ten modules, including
+the TCK. The binary checks include experimental components. The guarantees
+above apply only to the specified surfaces.
 
 ```sh
-mvn -B -Pcompat verify -pl api,spi,model,planner,tensor/autograd,tensor/tensor-vector,tensor/tensor-libtorch,tck/tensor -am \
+mvn -B -Pcompat verify -pl api,spi,model,planner,tensor/autograd,tensor/tensor-vector,tensor/tensor-libtorch,tck/tensor,tck/train,train/train-djl,train/train-remote,train/train-experiments,train/train-multinode -am \
   -Dcortexj.compat.skip=false -Dcortexj.api.baseline=1.0.3
 ```
 
-CI also removes `Tensor.isView()` from a disposable copy and requires
+CI removes `TrainingPlan.evaluation()` and `Tensor.isView()` in separate copies and requires
 japicmp to report `METHOD_REMOVED`.
 
 ## What may change
@@ -61,5 +80,4 @@ japicmp to report `METHOD_REMOVED`.
 - Internal packages and implementation details (module-info exports keep them
     encapsulated).
 - Experimental SPI until promoted.
-- Anything behind JDK profiles (platform modules) as long as the shared contract and
-    the `PlatformModule` SPI stay stable.
+- Platform features outside the published Runtime, Tensor and Train contracts.

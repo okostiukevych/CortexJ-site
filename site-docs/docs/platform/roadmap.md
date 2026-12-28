@@ -1,6 +1,7 @@
 # Track graduation roadmap
 
 [Tensor and Autograd 1.0.4](tensor.md) is stable for CPU and Vector.
+[Train and PEFT 1.0.4](training.md) is stable for CPU F32 LoRA.
 Each track has independent release criteria and versioning.
 [#189](https://github.com/okostiukevych/CortexJ/issues/189) records the
 campaign. Maturity labels change after publication and artifact verification.
@@ -14,7 +15,7 @@ campaign. Maturity labels change after publication and artifact verification.
 | Experiments | incubating | store contracts and retention |
 | Lab / Notebook | incubating | renderers, protocol conformance, cleanup, OS matrix |
 | Tensor / Autograd | **stable 1.0.4** | CPU, Vector, gradients and CJTENSOR v1 |
-| Train / PEFT | incubating | checkpoint/resume, precision semantics, provenance capture |
+| Train / PEFT | **stable 1.0.4** | CPU LoRA, checkpoint recovery, precision and provenance |
 | Research | incubating | cards, citations, storage and benchmark reproducibility |
 
 See the [platform overview](index.md) for what each track contains today and the
@@ -71,11 +72,10 @@ the stabilized Tensor/Autograd contract.
 - **Tensor / Autograd** — CPU and Vector pass the shared suite. [ADR-035](https://github.com/okostiukevych/CortexJ/blob/main/docs/adr/ADR-035-tensor-autograd-promotion.md)
   defines ownership, serialization and gradient behavior. LibTorch and HAT
   remain experimental.
-- **Train** — a real fine-tune job (LoRA, synthetic data, CPU) proves
-  train → checkpoint → resume with documented numerical tolerance; unsupported
-  backend/precision combos fail before expensive execution; every run captures a
-  complete provenance manifest (dataset hash, model revision, hyperparameters,
-  seed).
+- **Train** — [ADR-036](https://github.com/okostiukevych/CortexJ/blob/main/docs/adr/ADR-036-train-peft-promotion.md)
+  records exact recovery for fixed CPU settings and deployment through Runtime.
+  Distributed training, generic remote jobs and wider PyTorch interchange
+  remain separate work.
 - **Research** — qualify cards, citations and the benchmark harness against
   the approved criteria.
 

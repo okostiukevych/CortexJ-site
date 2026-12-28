@@ -2,8 +2,9 @@
 
 Runtime 1.0.3 and [Tensor and Autograd 1.0.4](tensor.md) have independent
 release lines. Runtime inference works without the Tensor modules. On JDK 21+
-you can opt into the stable F32 CPU and Vector contract. Lab, Data, Experiments,
-Train and Research continue to evolve.
+you can opt into the stable F32 CPU and Vector contract. [Train and PEFT 1.0.4](training.md)
+supports CPU F32 LoRA with recovery and verified export. The JDK 17 core
+can use a scalar projection worker. DJL decoder tests run on JDK 21.
 
 ## The tracks
 
@@ -13,7 +14,7 @@ Train and Research continue to evolve.
 | Lab / Notebook | `cortexj-lab-api` (JShell session), `cortexj-notebook` (Jupyter kernel) | incubating |
 | Data | `cortexj-data-api` + CSV / Parquet / JDBC / Tablesaw / Arrow / JSON / Tribuo adapters | incubating |
 | Experiments | `cortexj-experiments-api`, `cortexj-experiments-local` | incubating |
-| Training & PEFT | `cortexj-train-api`, `cortexj-train-peft` (LoRA), DJL/remote backends | incubating |
+| [Training & PEFT](training.md) | CPU F32 LoRA, DJL decoder, Remote scalar projections | **stable 1.0.4** |
 | PyTorch interop | `cortexj-convert-safetensors`, LoRA safetensors | incubating |
 | Tensor | `cortexj-tensor-api`, CPU reference, Vector and shared TCK | **stable 1.0.4** |
 | Autograd | `cortexj-autograd` (tape, gradients and hooks) | **stable 1.0.4** |

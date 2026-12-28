@@ -9,8 +9,8 @@ records the scope and verification results.
 
 Use the [CortexJ Maven repository](https://okostiukevych.github.io/CortexJ-maven/).
 Pin `io.cortexj:cortexj-tensor-cpu:1.0.4` and `io.cortexj:cortexj-autograd:1.0.4`.
-Both bring in `cortexj-tensor-api`. The optional `cortexj-bom:1.0.4-RC2`
-selects these versions alongside the unchanged 1.0.4-RC1 tracks.
+Both bring in `cortexj-tensor-api`. The optional `cortexj-bom:1.0.4-RC3`
+selects Tensor and Train 1.0.4 alongside the unchanged 1.0.4-RC1 tracks.
 
 ## Differentiate a square
 

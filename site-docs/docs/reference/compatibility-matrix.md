@@ -65,3 +65,13 @@ and distributed training. See the [Train guide](../platform/training.md).
 - [Measured performance](performance.md) — the live-runtime KPI numbers.
 - [API stability](api-stability.md) — what the 0.x/1.0 labels promise.
 - [Platform tracks](../platform/index.md) — the maturity of each optional track.
+
+## Research and NN 1.0.4
+
+| Path | Environment | Verified behavior |
+| --- | --- | --- |
+| Card store and replay | JDK 21 and 25 | Read v1 cards, export v2 archives, verify against an independent record and replay the measured result |
+| Local NN | CPU or Vector on JDK 21+ | Round-trip parameter state, reject invalid writes and compare gradients with reference values |
+| Isolated workers | Provisioned Docker host | Run the offline fixture with network access disabled and reject a missing image |
+
+See the [Research guide](../platform/research.md) for dependencies and migration.

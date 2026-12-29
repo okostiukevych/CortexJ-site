@@ -2,6 +2,7 @@
 
 [Tensor and Autograd 1.0.4](tensor.md) is stable for CPU and Vector.
 [Train and PEFT 1.0.4](training.md) is stable for CPU F32 LoRA.
+[Research and NN 1.0.4](research.md) covers experiment replay and local NN state.
 Each track has independent release criteria and versioning.
 [#189](https://github.com/okostiukevych/CortexJ/issues/189) records the
 campaign. Maturity labels change after publication and artifact verification.
@@ -16,7 +17,7 @@ campaign. Maturity labels change after publication and artifact verification.
 | Lab / Notebook | incubating | renderers, protocol conformance, cleanup, OS matrix |
 | Tensor / Autograd | **stable 1.0.4** | CPU, Vector, gradients and CJTENSOR v1 |
 | Train / PEFT | **stable 1.0.4** | CPU LoRA, checkpoint recovery, precision and provenance |
-| Research | incubating | cards, citations, storage and benchmark reproducibility |
+| Research / NN | **stable 1.0.4** | cards, citations, storage, verified replay and local NN state |
 
 See the [platform overview](index.md) for what each track contains today and the
 [API stability tiers](../reference/api-stability.md) for the guarantees of each release.
@@ -53,8 +54,7 @@ contract:
 | Train / PEFT | backend TCK (DJL + remote), E2E checkpoint/resume determinism, memory planner fail-early, explicit mixed-precision semantics, full provenance capture, fail-fast combos | maturity gate point-by-point | [#218](https://github.com/okostiukevych/CortexJ/issues/218)–[#224](https://github.com/okostiukevych/CortexJ/issues/224) |
 | Research | card schema + store SPI + TCK, citations & rendering, benchmark-harness demo | ratified DoD of its own | [#225](https://github.com/okostiukevych/CortexJ/issues/225)–[#227](https://github.com/okostiukevych/CortexJ/issues/227) |
 
-Research graduates strictly after Tensor/Autograd: the `nn` modules depend on
-the stabilized Tensor/Autograd contract.
+NN depends on the stable Tensor and Autograd 1.0.4 contract.
 
 ## Per-track work in the campaign
 
@@ -76,8 +76,9 @@ the stabilized Tensor/Autograd contract.
   records exact recovery for fixed CPU settings and deployment through Runtime.
   Distributed training, generic remote jobs and wider PyTorch interchange
   remain separate work.
-- **Research** — qualify cards, citations and the benchmark harness against
-  the approved criteria.
+- **Research** — [ADR-039](https://github.com/okostiukevych/CortexJ/blob/main/docs/adr/ADR-039-research-promotion.md)
+  covers record-bound exports, store conformance and CPU/Vector gradients.
+  Distributed execution and general PyTorch interchange remain separate.
 
 ## How progress is tracked
 

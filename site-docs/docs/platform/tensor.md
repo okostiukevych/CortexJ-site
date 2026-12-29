@@ -9,8 +9,8 @@ records the scope and verification results.
 
 Use the [CortexJ Maven repository](https://okostiukevych.github.io/CortexJ-maven/).
 Pin `io.cortexj:cortexj-tensor-cpu:1.0.4` and `io.cortexj:cortexj-autograd:1.0.4`.
-Both bring in `cortexj-tensor-api`. The optional `cortexj-bom:1.0.4-RC3`
-selects Tensor and Train 1.0.4 alongside the unchanged 1.0.4-RC1 tracks.
+Both bring in `cortexj-tensor-api`. The optional `cortexj-bom:1.0.4-RC4`
+selects Tensor, Train and Research 1.0.4 alongside the unchanged 1.0.4-RC1 tracks.
 
 ## Differentiate a square
 
@@ -64,12 +64,12 @@ for details on broadcasting, saved values and CJTENSOR v1.
 
 ## NN modules
 
-The Research module `cortexj-nn` provides the module API — parameter registration, reusable layers,
+The [Research and NN 1.0.4](research.md) module `cortexj-nn` provides the module API — parameter registration, reusable layers,
 state-dict round-trip, train/eval mode:
 
-- `Linear` — the dense layer with weight/bias parameters;
-- **sharded linear** — the column/row sharding used by distributed training;
-- **pipeline** — composing modules into a chain;
+- `Linear` — the dense layer with weight and bias parameters.
+- **sharded linear** — local column and row sharding checks.
+- **pipeline** — composition only. Distributed scheduling is outside the contract.
 - **authoring custom modules in user code** — `ModuleAuthoringTest` implements a
     custom attention-style scoring module with parameters, state-dict
     round-trip and train/eval mode *without any framework changes*.

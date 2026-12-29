@@ -5,6 +5,7 @@ release lines. Runtime inference works without the Tensor modules. On JDK 21+
 you can opt into the stable F32 CPU and Vector contract. [Train and PEFT 1.0.4](training.md)
 supports CPU F32 LoRA with recovery and verified export. The JDK 17 core
 can use a scalar projection worker. DJL decoder tests run on JDK 21.
+[Research and NN 1.0.4](research.md) adds verifiable experiments and local NN state on JDK 21+.
 
 ## The tracks
 
@@ -19,9 +20,9 @@ can use a scalar projection worker. DJL decoder tests run on JDK 21.
 | Tensor | `cortexj-tensor-api`, CPU reference, Vector and shared TCK | **stable 1.0.4** |
 | Autograd | `cortexj-autograd` (tape, gradients and hooks) | **stable 1.0.4** |
 | Native and GPU research | LibTorch bridge and HAT proposal | experimental |
-| NN modules | `cortexj-nn` (Linear, sharded linear, pipeline) | incubating |
+| [NN modules](research.md) | `cortexj-nn` (local layers, gradients and parameter state) | stable 1.0.4 |
 | Distributed training | `cortexj-train-multinode` (collectives, data-parallel, topology planner) | incubating |
-| Research ecosystem | `cortexj-research` (model/dataset cards, citations), benchmarks module | incubating |
+| [Research](research.md) | `cortexj-research` (cards, citations, storage and experiment replay) | stable 1.0.4 |
 
 ## The reference chain
 
@@ -39,7 +40,8 @@ CSV ratings → fingerprint → experiment → rank-one training → checkpoint
 - [Data](data.md) — `Frame`/`Dataset`, adapters, fingerprinting.
 - [Experiments](experiments.md) — reproducible run capture.
 - [Training & PEFT](training.md) — Trainer API, LoRA, distributed.
-- [Tensor & Autograd](tensor.md) — engine-neutral tensors, gradients, NN modules.
+- [Tensor & Autograd](tensor.md) — engine-neutral tensors and gradients.
+- [Research & NN](research.md) — publish and replay experiments, restore local layer state.
 - [Graduation roadmap](roadmap.md) — release criteria and remaining work.
 
 The [Runtime](../index.md) documentation covers the production path these tracks

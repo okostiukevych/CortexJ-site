@@ -35,8 +35,10 @@ chosen execution path was selected.
     Vector operations, gradients and checkpoints on JDK 21+.
 - **[Train and PEFT 1.0.4](platform/training.md)** — stable CPU F32 LoRA,
     checkpoint recovery and verified adapter export.
-- **[Other platform tracks](platform/index.md)** — Lab, Data, Experiments
-    and Research are incubating.
+- **[Research and NN 1.0.4](platform/research.md)** — publish measured runs,
+    replay archives and restore local model parameters on JDK 21+.
+- **[Other platform tracks](platform/index.md)** — Lab, Data and Experiments
+    are incubating.
 
 ## Where to go next
 

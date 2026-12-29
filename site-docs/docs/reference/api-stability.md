@@ -35,6 +35,21 @@ defines the stable 1.0.4 contract independently of Runtime.
 LibTorch and HAT remain experimental. The contract excludes `TensorStorage`,
 raw native handles, F64 and GPU execution. NN belongs to Research.
 
+## Research and NN on JDK 21+
+
+[Research and NN 1.0.4](../platform/research.md) follows
+[ADR-039](https://github.com/okostiukevych/CortexJ/blob/main/docs/adr/ADR-039-research-promotion.md).
+
+| Surface | Stable contract |
+| --- | --- |
+| `io.cortexj.research` | Model, dataset and experiment cards v1, UTF-8 rendering, supported citation fields, v2 export and record verification |
+| `CardStore` SPI | Case-sensitive IDs in three namespaces. `FileCardStore` passes the shared contract. Legacy providers can reject experiment operations. |
+| `io.cortexj.nn` | Local layers and gradients on CPU and Vector, parameter registration, validated snapshots and restore |
+
+An archive alone cannot establish authorship. The caller supplies a trusted
+record. Distributed scheduling, shared parameter storage, GPU execution and
+general PyTorch interoperability are outside this scope.
+
 ## Runtime stability tiers
 
 | Tier | Packages | Stability guarantee |
@@ -72,12 +87,14 @@ mvn -B -Pcompat verify -pl api,spi,model,planner,tensor/autograd,tensor/tensor-v
   -Dcortexj.compat.skip=false -Dcortexj.api.baseline=1.0.3
 ```
 
-CI removes `TrainingPlan.evaluation()` and `Tensor.isView()` in separate copies and requires
-japicmp to report `METHOD_REMOVED`.
+Both Research modules use the published 1.0.4 baseline. CI removes
+`TrainingPlan.evaluation()`, `Tensor.isView()`, `ExperimentBundle.checksumPresent()`
+and `ShardedLinear.shards()` in separate copies and requires japicmp to
+report `METHOD_REMOVED` for each.
 
 ## What may change
 
 - Internal packages and implementation details (module-info exports keep them
     encapsulated).
 - Experimental SPI until promoted.
-- Platform features outside the published Runtime, Tensor and Train contracts.
+- Platform features outside the published Runtime, Tensor, Train and Research contracts.

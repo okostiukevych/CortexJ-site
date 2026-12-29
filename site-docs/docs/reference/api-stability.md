@@ -83,7 +83,7 @@ the TCK. The binary checks include experimental components. The guarantees
 above apply only to the specified surfaces.
 
 ```sh
-mvn -B -Pcompat verify -pl api,spi,model,planner,tensor/autograd,tensor/tensor-vector,tensor/tensor-libtorch,tck/tensor,tck/train,train/train-djl,train/train-remote,train/train-experiments,train/train-multinode -am \
+mvn -B -Pcompat verify -pl api,spi,model,planner,tensor/autograd,tensor/tensor-vector,tensor/tensor-libtorch,tck/tensor,tck/train,train/train-djl,train/train-remote,train/train-experiments,train/train-multinode,research/nn,research/research -am \
   -Dcortexj.compat.skip=false -Dcortexj.api.baseline=1.0.3
 ```
 

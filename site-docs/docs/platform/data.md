@@ -1,91 +1,120 @@
-# Data
+# Data 1.0.4
 
-The Data track is the single data abstraction behind Lab, Train and
-evaluation: typed frames, datasets, deterministic splits and fingerprinting.
-Modules: `cortexj-data-api` plus one adapter module per source.
+Build an ordered, typed dataset on JDK 17+ and check that a second reader
+sees the same schema and values. [Data 1.0.4](https://github.com/okostiukevych/CortexJ/releases/tag/data-1.0.4)
+is stable for materialized frames, seeded row transformations and the eight
+adapters described below. [ADR-040](https://github.com/okostiukevych/CortexJ/blob/main/docs/adr/ADR-040-data-promotion.md)
+defines the contract and the v2 fingerprint format.
 
-## Frame, Column, Schema
+## Read a CSV and split the rows
 
-```java
-Frame frame = CsvFrame.read(Path.of("reviews.csv"));
-System.out.println(frame.rowCount());          // rows
-System.out.println(frame.schema().names());    // [id, stars, text]
+Add [CortexJ Maven](https://okostiukevych.github.io/CortexJ-maven/) to your
+project. Import the BOM once and select the adapters you need. Each adapter
+brings in `cortexj-data-api`. For a single dependency you can also pin
+`io.cortexj:cortexj-data-csv:1.0.4` directly.
+
+```xml
+<repositories>
+  <repository>
+    <id>cortexj</id>
+    <url>https://okostiukevych.github.io/CortexJ-maven/</url>
+  </repository>
+</repositories>
+<dependencyManagement>
+  <dependencies>
+    <dependency>
+      <groupId>io.cortexj</groupId>
+      <artifactId>cortexj-bom</artifactId>
+      <version>1.0.4-RC5</version>
+      <type>pom</type>
+      <scope>import</scope>
+    </dependency>
+  </dependencies>
+</dependencyManagement>
+<dependencies>
+  <dependency>
+    <groupId>io.cortexj</groupId>
+    <artifactId>cortexj-data-csv</artifactId>
+  </dependency>
+</dependencies>
 ```
 
-- Types are **inferred** per column: `LONG`, `DOUBLE`, `BOOLEAN`, `STRING`.
-- Empty cells are missing values — never silently coerced to `0` / `""`.
-- `Column<T>` is typed access; `frame.schema()` describes names, order and types.
-
-## Adapters
-
-| Module | Reads | Notes |
-|---|---|---|
-| `cortexj-data-csv` | CSV files | header row + inferred types |
-| `cortexj-data-parquet` | Parquet files | columnar, schema-carrying |
-| `cortexj-data-jdbc` | any JDBC source | `PreparedStatement` based reads |
-| `cortexj-data-tablesaw` | Tablesaw tables | interop in both directions |
-| `cortexj-data-arrow` | Arrow record batches | streaming-friendly |
-| `cortexj-data-json` | JSON records | line-delimited and array forms |
-| `cortexj-data-tribuo` | Tribuo datasets | conversion in **both** directions (frame → Tribuo for training) |
-
-The same logical data read through any adapter produces an identical typed frame
-— adapters are interchangeable at the `Frame` boundary.
-
-![Live output: typed table, ASCII chart of p99 latencies, dataset fingerprint, interactive JShell results](../img/screenshot-data-lab.png)
-
-*Live output: `Displayable.table`, `Displayable.chart`, `Fingerprint`, a `LabSession` snippet — captured from a real run.*
-
-## Fingerprinting — the dataset identity
+Save this example as `Ratings.java`. It writes three ratings to a temporary
+file, reads them as a frame and makes a repeatable train/test split.
 
 ```java
-String fingerprint = Fingerprint.ofFrame(frame);
+import io.cortexj.data.Fingerprint;
+import io.cortexj.data.FrameDataset;
+import io.cortexj.data.csv.CsvFrame;
+import java.nio.file.Files;
+
+public class Ratings {
+    public static void main(String[] args) throws Exception {
+        var path = Files.createTempFile("ratings", ".csv");
+        try {
+            Files.writeString(path, "id,stars,note\n1,5,helpful\n2,4,\n3,3,\"\"\n");
+            var frame = CsvFrame.read(path);
+            var split = new FrameDataset(frame).split(0.67, 42L);
+            System.out.println(frame.schema().types());
+            System.out.println(split.train().count() + " / " + split.test().count());
+            System.out.println(Fingerprint.ofFrame(frame));
+        } finally {
+            Files.deleteIfExists(path);
+        }
+    }
+}
 ```
 
-The fingerprint is content-derived, **not source-derived**: the same data read
-through CSV, Parquet, Tablesaw or Arrow yields the same fingerprint
-(cross-checked in the adapter tests). This is what makes it the dataset
-identity:
+The first two lines are `[LONG, LONG, STRING]` and `2 / 1`. The third is
+the frame fingerprint. The second rating has a missing note. The third has
+an empty string. You can inspect either cell with `frame.column("note").get(i)`
+using a zero-based index.
 
-- [Experiments](experiments.md) capture it as dataset provenance;
-- the [planner](../concepts/planner.md) never sees it — it is a platform-track
-    concept, not a runtime one;
-- two runs whose fingerprints match trained on byte-identical data.
+## Choose an adapter
 
-## FrameDataset: iteration, batches, splits
+| Artifact | What to expect |
+| --- | --- |
+| `cortexj-data-csv` | Comma-separated UTF-8 with a header. Quoted empty text differs from a bare empty field. |
+| `cortexj-data-json` | One flat JSON object per line. Use `JsonLinesFrame.readText` for padded identifiers. Nested objects and arrays are unsupported. |
+| `cortexj-data-jdbc` | Parameterized queries and result sets. Order the rows explicitly. DECIMAL and NUMERIC preserve scale as text, binary data uses hex and BIT uses digit text. |
+| `cortexj-data-parquet` | Flat primitive fields. DECIMAL reads as exact text. Unsupported logical annotations, nested and repeated fields fail on read. |
+| `cortexj-data-arrow` | IPC files and streams. Read dictionary values per batch, widen Float16 to DOUBLE and preserve UInt64 as unsigned decimal text. Writers emit plain vectors. |
+| `cortexj-data-duckdb` | Local CSV, JSONL, Parquet, trusted SQL and native Arrow callbacks. Keep the input file unchanged until the read or callback completes. |
+| `cortexj-data-tablesaw` | Import tables or CSV. Tablesaw treats empty text as missing. |
+| `cortexj-data-tribuo` | Import a dataset as numeric features and a final output column. Absent sparse features stay missing. |
 
-```java
-FrameDataset dataset = new FrameDataset(frame);
+For Arrow on the classpath, use `--add-opens=java.base/java.nio=ALL-UNNAMED`
+when required. DuckDB needs native support. On recent JDKs, allow native
+access for trusted dependencies as appropriate for your deployment.
+Consume borrowed readers inside the callback. Materializing a frame copies
+its values. Exact recovery from a text file can require another scan and
+additional memory for the frame and IPC stream.
 
-dataset.count();                                   // row count
-for (List<String> row : dataset) { ... }           // row iteration
+## Compare runs and migrate from RC1
 
-List<Dataset<List<String>>> batches = dataset.batches(32);  // mini-batches
+The v2 fingerprint covers ordered column names and types, row count and
+ordered cell values. Files with different bytes can describe the same
+frame. Compare the inferred schema before comparing fingerprints. Use
+`Frame.select` to set column order and an explicit SQL `ORDER BY` for rows.
+Dropping every column still preserves the number of rows.
 
-Split<Dataset<List<String>>, Dataset<List<String>>> split =
-        dataset.split(0.8, 42L);                   // train/test
-```
+- Reimport affected RC1 sources, including Arrow dictionaries and Float16
+  values. Recompute v2 fingerprints from the original data and schema.
+  Preserve historical records with their algorithm version. Both formats
+  use 64 hex digits.
+- Use `BigDecimal` on the exact decimal strings when you need arithmetic.
+  CSV and JSONL keep signed integral columns as LONG when possible.
+  Mixed numeric columns that would become DOUBLE stay text when a
+  magnitude reaches 2⁵³. DuckDB recovers only affected floating columns.
+- Keep the ordered inputs and seed with each [experiment](experiments.md).
+  `FrameDataset.batches(n)` and seeded splits preserve the schema. A
+  `DataSource<T>` returns a `Dataset<T>` from `read()`. For custom row
+  sources, wrap a typed frame in `FrameDataset`.
 
-- `batches(n)` cuts the frame into row blocks — the input shape
-    [training](training.md) consumes.
-- `split(fraction, seed)` is **deterministic by seed**: the same seed on the
-    same frame produces the same split on every machine and every JVM (asserted
-    by tests).
-- `StandardDatasets.blobs(...)` / `StandardDatasets.linear(...)` generate small
-    synthetic frames for tests and tutorials.
+The [Data guide](https://github.com/okostiukevych/CortexJ/blob/main/data/README.md)
+lists migration details and memory costs. General streaming interfaces and
+distributed execution are outside this release.
 
-## Writing your own source
+![A typed table, chart and dataset fingerprint in a Lab session](../img/screenshot-data-lab.png)
 
-Implement `DataSource` (→ `Frame`) for a custom store. The contract:
-
-1. Produce a `Frame` with an explicit or inferred `Schema`;
-2. never execute code embedded in the data (the platform rule everywhere);
-3. fingerprint comes from content — you do not need to provide one.
-
-Register nothing: adapters are plain libraries, used directly. The
-[Tribuo adapter](#adapters) is the reference for two-directional conversion.
-
-## Next steps
-
-- [Experiments](experiments.md) — anchor a run on the fingerprint.
-- [Training & PEFT](training.md) — feed training plans from datasets.
-- [Lab & Notebook](lab.md) — explore frames interactively.
+Continue with [training](training.md) or [Lab notebooks](lab.md).

@@ -37,7 +37,9 @@ chosen execution path was selected.
     checkpoint recovery and verified adapter export.
 - **[Research and NN 1.0.4](platform/research.md)** — publish measured runs,
     replay archives and restore local model parameters on JDK 21+.
-- **[Other platform tracks](platform/index.md)** — Lab, Data and Experiments
+- **[Data 1.0.4](platform/data.md)** — typed frames, eight adapters,
+    seeded splits and v2 fingerprints on JDK 17+.
+- **[Other platform tracks](platform/index.md)** — Lab and Experiments
     are incubating.
 
 ## Where to go next

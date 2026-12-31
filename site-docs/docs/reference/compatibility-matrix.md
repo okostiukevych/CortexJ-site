@@ -39,6 +39,17 @@ means a new row with declared viable providers, and the KPI harness settles
 whether the planner agrees. If you find a real-world combination the planner
 handles badly, the fix starts with adding the row to the matrix.
 
+## Data 1.0.4
+
+| Modules | Minimum JDK | Contract |
+| --- | --- | --- |
+| API, CSV, JSONL, JDBC and Parquet | 17 | Ordered frames, seeded splits and logical fingerprints v2 |
+| Arrow and DuckDB | 17 | IPC files and streams, embedded queries and local file reads. DuckDB requires native support. |
+| Tablesaw and Tribuo | 17 | Import tables and sparse examples with the documented missing-value rules |
+
+[Installation and migration](../platform/data.md) cover all eight adapters,
+including the Arrow JVM options and changes from RC1.
+
 ## Tensor and Autograd 1.0.4
 
 | Provider | Minimum JDK | Contract |

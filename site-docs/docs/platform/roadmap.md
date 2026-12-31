@@ -3,6 +3,7 @@
 [Tensor and Autograd 1.0.4](tensor.md) is stable for CPU and Vector.
 [Train and PEFT 1.0.4](training.md) is stable for CPU F32 LoRA.
 [Research and NN 1.0.4](research.md) covers experiment replay and local NN state.
+[Data 1.0.4](data.md) covers eight adapters and ordered frame identity.
 Each track has independent release criteria and versioning.
 [#189](https://github.com/okostiukevych/CortexJ/issues/189) records the
 campaign. Maturity labels change after publication and artifact verification.
@@ -12,7 +13,7 @@ campaign. Maturity labels change after publication and artifact verification.
 | Track | Maturity | Graduation scope |
 |---|---|---|
 | Runtime / inference | stable 1.0.3 | independent Runtime release line |
-| Data | incubating | adapter conformance and fingerprints |
+| Data | **stable 1.0.4** | materialized frames, eight adapters, seeded transforms and v2 fingerprints |
 | Experiments | incubating | store contracts and retention |
 | Lab / Notebook | incubating | renderers, protocol conformance, cleanup, OS matrix |
 | Tensor / Autograd | **stable 1.0.4** | CPU, Vector, gradients and CJTENSOR v1 |
@@ -47,7 +48,7 @@ contract:
 | Phase | Work | Key gate closed | Issues |
 |---|---|---|---|
 | G0 — infrastructure | per-track versions, TCK runner for track SPIs, per-track japicmp profile, graduation runbook, Research Definition of Done written down | graduation becomes mechanically possible for any track | [#190](https://github.com/okostiukevych/CortexJ/issues/190)–[#194](https://github.com/okostiukevych/CortexJ/issues/194) |
-| Data (pilot) | all 8 adapters through `DataSourceContract`; cross-adapter fingerprint determinism | first promotion — the process itself is validated | [#195](https://github.com/okostiukevych/CortexJ/issues/195)–[#197](https://github.com/okostiukevych/CortexJ/issues/197) |
+| Data (pilot) | all 8 adapters through `DataSourceContract`; cross-adapter fingerprint determinism | released as Data 1.0.4 following Tensor, Train and Research | [#195](https://github.com/okostiukevych/CortexJ/issues/195)–[#197](https://github.com/okostiukevych/CortexJ/issues/197) |
 | Experiments | store TCK, provenance schema versioning, retention policy | second promotion | [#198](https://github.com/okostiukevych/CortexJ/issues/198)–[#201](https://github.com/okostiukevych/CortexJ/issues/201) |
 | Lab / Notebook | chart/image renderers, cancellation & cleanup tests, Jupyter wire-protocol conformance, env manifest + export smoke, 3-OS CI matrix | maturity gate point-by-point | [#202](https://github.com/okostiukevych/CortexJ/issues/202)–[#207](https://github.com/okostiukevych/CortexJ/issues/207) |
 | Tensor / Autograd | golden fixtures ≥25 ops, CPU + Vector backend conformance, shape/broadcast property tests, gradient suite, memory lifecycle, serialization, MLP demo | CPU, Vector and Autograd released in 1.0.4 | [#208](https://github.com/okostiukevych/CortexJ/issues/208)–[#217](https://github.com/okostiukevych/CortexJ/issues/217) |
@@ -58,9 +59,10 @@ NN depends on the stable Tensor and Autograd 1.0.4 contract.
 
 ## Per-track work in the campaign
 
-- **Data** — prove content-derived fingerprinting across adapters (CSV ↔ JSON ↔
-  Parquet give identical fingerprints), strict null/empty semantics (no silent
-  coercion to `0`/`""`), and hold every adapter to the same behavioural contract.
+- **Data** — [ADR-040](https://github.com/okostiukevych/CortexJ/blob/main/docs/adr/ADR-040-data-promotion.md)
+  covers materialized frames, seeded transforms and eight adapter suites.
+  The v2 fingerprint requires the same ordered schema and logical rows.
+  Tablesaw maps empty text to missing. General streaming APIs remain future work.
 - **Experiments** — reference contract for the experiment store (any third-party
   tracker must pass it; external trackers like MLflow stay a follow-up, not a 1.0
   blocker), versioned provenance schema with backward-compat guarantees, and an

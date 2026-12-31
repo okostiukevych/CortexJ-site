@@ -4,6 +4,15 @@ CortexJ follows semantic versioning. The Runtime contract surface is split into 
 with the boundary between them enforced by JPMS module boundaries and the `jpms`
 build profile (multi-release module-info jars).
 
+## Experiments 1.0.4
+
+[ADR-041](https://github.com/okostiukevych/CortexJ/blob/main/docs/adr/ADR-041-experiments-promotion.md) covers the public `io.cortexj.experiments` API,
+the `ExperimentStore` SPI and `io.cortexj.experiments.local.LocalExperimentStore`
+on JDK 17+. The contract includes run lifecycle, immutable snapshots,
+retention, strict capture and replay descriptors. V1 runs remain readable.
+V2 adds verified local copies. Replay requires consistent evidence for each
+input. External tracker adapters remain follow-ups.
+
 ## Data 1.0.4
 
 [ADR-040](https://github.com/okostiukevych/CortexJ/blob/main/docs/adr/ADR-040-data-promotion.md)
@@ -86,18 +95,19 @@ that ships its converter set.
 ## Binary compatibility checks in CI
 
 The JDK 25 `compat` job compares Runtime API, SPI, model and planner with
-1.0.3. All nine Data modules use the 1.0.4 baseline. Tensor has its own published baseline, 1.0.4. All six Tensor artifacts
+1.0.3. Both Experiments modules and all nine Data modules use the 1.0.4 baseline. Tensor has its own published baseline, 1.0.4. All six Tensor artifacts
 participate in the binary check, including the experimental LibTorch bridge.
 Train uses a separate published 1.0.4 baseline for all ten modules, including
 the TCK. The binary checks include experimental components. The guarantees
 above apply only to the specified surfaces.
 
 ```sh
-mvn -B -Pcompat verify -pl api,spi,model,planner,data/data-api,data/data-csv,data/data-json,data/data-jdbc,data/data-parquet,data/data-arrow,data/data-duckdb,data/data-tribuo,data/data-tablesaw,tensor/autograd,tensor/tensor-vector,tensor/tensor-libtorch,tck/tensor,tck/train,train/train-djl,train/train-remote,train/train-experiments,train/train-multinode,research/nn,research/research -am \
+mvn -B -Pcompat verify -pl api,spi,model,planner,experiments/experiments-api,experiments/experiments-local,data/data-api,data/data-csv,data/data-json,data/data-jdbc,data/data-parquet,data/data-arrow,data/data-duckdb,data/data-tribuo,data/data-tablesaw,tensor/autograd,tensor/tensor-vector,tensor/tensor-libtorch,tck/tensor,tck/train,train/train-djl,train/train-remote,train/train-experiments,train/train-multinode,research/nn,research/research -am \
   -Dcortexj.compat.skip=false -Dcortexj.api.baseline=1.0.3
 ```
 
 Both Research modules use the published 1.0.4 baseline. CI removes
+`RetentionPolicy.keepLast(int)`, `LocalExperimentStore.root()`,
 `Fingerprint.sha256Hex(String)`, `ArrowFrame.readStream(InputStream)`,
 `TrainingPlan.evaluation()`, `Tensor.isView()`, `ExperimentBundle.checksumPresent()`
 and `ShardedLinear.shards()` in separate copies and requires japicmp to
@@ -108,4 +118,4 @@ report `METHOD_REMOVED` for each.
 - Internal packages and implementation details (module-info exports keep them
     encapsulated).
 - Experimental SPI until promoted.
-- Platform features outside the published Runtime, Data, Tensor, Train and Research contracts.
+- Platform features outside the published Runtime, Data, Experiments, Tensor, Train and Research contracts.

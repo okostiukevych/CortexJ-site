@@ -4,6 +4,7 @@
 [Train and PEFT 1.0.4](training.md) is stable for CPU F32 LoRA.
 [Research and NN 1.0.4](research.md) covers experiment replay and local NN state.
 [Data 1.0.4](data.md) covers eight adapters and ordered frame identity.
+[Experiments 1.0.4](experiments.md) covers local capture, replay inputs and retention.
 Each track has independent release criteria and versioning.
 [#189](https://github.com/okostiukevych/CortexJ/issues/189) records the
 campaign. Maturity labels change after publication and artifact verification.
@@ -14,7 +15,7 @@ campaign. Maturity labels change after publication and artifact verification.
 |---|---|---|
 | Runtime / inference | stable 1.0.3 | independent Runtime release line |
 | Data | **stable 1.0.4** | materialized frames, eight adapters, seeded transforms and v2 fingerprints |
-| Experiments | incubating | store contracts and retention |
+| Experiments | **stable 1.0.4** | local store, versioned provenance, replay inputs and explicit retention |
 | Lab / Notebook | incubating | renderers, protocol conformance, cleanup, OS matrix |
 | Tensor / Autograd | **stable 1.0.4** | CPU, Vector, gradients and CJTENSOR v1 |
 | Train / PEFT | **stable 1.0.4** | CPU LoRA, checkpoint recovery, precision and provenance |
@@ -49,7 +50,7 @@ contract:
 |---|---|---|---|
 | G0 — infrastructure | per-track versions, TCK runner for track SPIs, per-track japicmp profile, graduation runbook, Research Definition of Done written down | graduation becomes mechanically possible for any track | [#190](https://github.com/okostiukevych/CortexJ/issues/190)–[#194](https://github.com/okostiukevych/CortexJ/issues/194) |
 | Data (pilot) | all 8 adapters through `DataSourceContract`; cross-adapter fingerprint determinism | released as Data 1.0.4 following Tensor, Train and Research | [#195](https://github.com/okostiukevych/CortexJ/issues/195)–[#197](https://github.com/okostiukevych/CortexJ/issues/197) |
-| Experiments | store TCK, provenance schema versioning, retention policy | second promotion | [#198](https://github.com/okostiukevych/CortexJ/issues/198)–[#201](https://github.com/okostiukevych/CortexJ/issues/201) |
+| Experiments | store TCK, provenance schema versioning, retention policy | released as Experiments 1.0.4 | [#198](https://github.com/okostiukevych/CortexJ/issues/198)–[#201](https://github.com/okostiukevych/CortexJ/issues/201) |
 | Lab / Notebook | chart/image renderers, cancellation & cleanup tests, Jupyter wire-protocol conformance, env manifest + export smoke, 3-OS CI matrix | maturity gate point-by-point | [#202](https://github.com/okostiukevych/CortexJ/issues/202)–[#207](https://github.com/okostiukevych/CortexJ/issues/207) |
 | Tensor / Autograd | golden fixtures ≥25 ops, CPU + Vector backend conformance, shape/broadcast property tests, gradient suite, memory lifecycle, serialization, MLP demo | CPU, Vector and Autograd released in 1.0.4 | [#208](https://github.com/okostiukevych/CortexJ/issues/208)–[#217](https://github.com/okostiukevych/CortexJ/issues/217) |
 | Train / PEFT | backend TCK (DJL + remote), E2E checkpoint/resume determinism, memory planner fail-early, explicit mixed-precision semantics, full provenance capture, fail-fast combos | maturity gate point-by-point | [#218](https://github.com/okostiukevych/CortexJ/issues/218)–[#224](https://github.com/okostiukevych/CortexJ/issues/224) |
@@ -63,10 +64,8 @@ NN depends on the stable Tensor and Autograd 1.0.4 contract.
   covers materialized frames, seeded transforms and eight adapter suites.
   The v2 fingerprint requires the same ordered schema and logical rows.
   Tablesaw maps empty text to missing. General streaming APIs remain future work.
-- **Experiments** — reference contract for the experiment store (any third-party
-  tracker must pass it; external trackers like MLflow stay a follow-up, not a 1.0
-  blocker), versioned provenance schema with backward-compat guarantees, and an
-  explicit retention default.
+- **Experiments** — [ADR-041](https://github.com/okostiukevych/CortexJ/blob/main/docs/adr/ADR-041-experiments-promotion.md) covers the store SPI, local provider, v1 reads and v2 writes.
+  Retention is unlimited by default. External trackers remain follow-ups.
 - **Lab** — honest closure of the maturity gate: charts/images render in notebooks, cancellation
   and resource cleanup is test-verified, the Jupyter wire protocol has a
   conformance suite, exported notebook → Maven projects build green in CI, and

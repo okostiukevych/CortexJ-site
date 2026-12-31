@@ -39,8 +39,9 @@ chosen execution path was selected.
     replay archives and restore local model parameters on JDK 21+.
 - **[Data 1.0.4](platform/data.md)** — typed frames, eight adapters,
     seeded splits and v2 fingerprints on JDK 17+.
-- **[Other platform tracks](platform/index.md)** — Lab and Experiments
-    are incubating.
+- **[Experiments 1.0.4](platform/experiments.md)** — capture replay inputs,
+    metrics and verified local artifacts on JDK 17+.
+- **[Lab and Notebook](platform/lab.md)** — incubating.
 
 ## Where to go next
 

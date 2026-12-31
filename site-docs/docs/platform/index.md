@@ -9,6 +9,8 @@ can use a scalar projection worker. DJL decoder tests run on JDK 21.
 
 [Data 1.0.4](data.md) supports typed frames, eight adapters and reproducible splits on JDK 17+.
 
+[Experiments 1.0.4](experiments.md) preserves run inputs, metrics and verified local copies on JDK 17+.
+
 ## The tracks
 
 | Track | Modules today | Maturity |
@@ -16,7 +18,7 @@ can use a scalar projection worker. DJL decoder tests run on JDK 21.
 | Runtime / inference | `cortexj-api` … `cortexj-server`, CLI | stable |
 | Lab / Notebook | `cortexj-lab-api` (JShell session), `cortexj-notebook` (Jupyter kernel) | incubating |
 | [Data](data.md) | `cortexj-data-api` + CSV, JSONL, JDBC, Parquet, Arrow, DuckDB, Tablesaw and Tribuo | **stable 1.0.4** |
-| Experiments | `cortexj-experiments-api`, `cortexj-experiments-local` | incubating |
+| [Experiments](experiments.md) | `cortexj-experiments-api`, `cortexj-experiments-local` | **stable 1.0.4** |
 | [Training & PEFT](training.md) | CPU F32 LoRA, DJL decoder, Remote scalar projections | **stable 1.0.4** |
 | PyTorch interop | `cortexj-convert-safetensors`, LoRA safetensors | incubating |
 | Tensor | `cortexj-tensor-api`, CPU reference, Vector and shared TCK | **stable 1.0.4** |
@@ -40,7 +42,7 @@ CSV ratings → fingerprint → experiment → rank-one training → checkpoint
 
 - [Lab & Notebook](lab.md) — interactive JVM sessions, Jupyter kernel.
 - [Data 1.0.4](data.md) — import ratings from CSV, split rows and compare typed frames.
-- [Experiments](experiments.md) — reproducible run capture.
+- [Experiments](experiments.md) — save a run and verify its inputs before replay.
 - [Training & PEFT](training.md) — Trainer API, LoRA, distributed.
 - [Tensor & Autograd](tensor.md) — engine-neutral tensors and gradients.
 - [Research & NN](research.md) — publish and replay experiments, restore local layer state.

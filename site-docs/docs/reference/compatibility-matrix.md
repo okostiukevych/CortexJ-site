@@ -39,6 +39,19 @@ means a new row with declared viable providers, and the KPI harness settles
 whether the planner agrees. If you find a real-world combination the planner
 handles badly, the fix starts with adding the row to the matrix.
 
+## Experiments 1.0.4
+
+[Experiments](../platform/experiments.md) requires JDK 17+ and a local
+filesystem with atomic directory moves. The Java consumer runs on JDK 17,
+21 and 25 with BOM 1.0.4-RC6. Both modules use japicmp baseline 1.0.4.
+
+| Input | Reader and replay behavior |
+| --- | --- |
+| Unmarked or explicit v1 | Read-only. Replay refuses an ambiguous zero seed. |
+| V2 | Validates the saved artifact inventory and SHA-256. Explicit zero and named seeds are supported. |
+| Train 1.0.4 | Supply the completed model ID for replay. Old records remain readable. |
+| Runtime 1.0.4-RC1 | Strict capture requires a verified provider version in the lock. |
+
 ## Data 1.0.4
 
 | Modules | Minimum JDK | Contract |

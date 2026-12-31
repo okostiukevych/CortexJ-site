@@ -9,8 +9,8 @@ was verified on JDK 21 with macOS arm64, DJL 0.39.0 and PyTorch CPU 2.7.1.
 ## Install from Maven
 
 Use [CortexJ Maven](https://okostiukevych.github.io/CortexJ-maven/) and
-import `io.cortexj:cortexj-bom:1.0.4-RC5` or pin each Train module at
-`1.0.4`. The BOM manages Data, Train, Tensor and Research at 1.0.4 and retains
+import `io.cortexj:cortexj-bom:1.0.4-RC6` or pin each Train module at
+`1.0.4`. The BOM manages Data, Experiments, Train, Tensor and Research at 1.0.4 and retains
 Runtime dependencies at 1.0.4-RC1.
 
 - Add `io.cortexj:cortexj-train-api` and `io.cortexj:cortexj-train-peft`.
@@ -20,7 +20,9 @@ Runtime dependencies at 1.0.4-RC1.
 - For step metrics add `cortexj-train-experiments`. Add
   `cortexj-experiments-local` when using `LocalExperimentStore`. The listener
   receives metrics during training and the stored record becomes visible
-  when the experiment closes.
+  when the experiment closes. For replay with Train 1.0.4, record the trained
+  model ID from the result manifest before closing. See the
+  [migration instructions](experiments.md#replay-and-migration).
 
 ## Choose an execution path
 

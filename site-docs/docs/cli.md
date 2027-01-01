@@ -4,7 +4,8 @@ The shaded `cortexj-cli` jar runs unchanged on Java 8 through 25 and reports the
 detected JVM. It covers the whole model lifecycle without an IDE.
 
 ```bash
-java -jar cli/target/cortexj-cli-*.jar <command> [options]
+curl -fLO https://okostiukevych.github.io/CortexJ-maven/io/cortexj/cortexj-cli/1.0.4/cortexj-cli-1.0.4.jar
+java -jar cortexj-cli-1.0.4.jar doctor
 ```
 
 Global behavior: configuration follows the standard priority chain
@@ -32,7 +33,7 @@ failure (3 = model not executable, 2 = operational failure).
 | `plan <model>` | Print the explainable execution plan: selected runtime, device, memory estimate, reasons, fallback chain |
 | `pull <model>` | Download the planned artifacts into the cache (prints each planned download) |
 
-`<model>` is a Hugging Face id (`Qwen/Qwen3-8B`), a local file
+`<model>` is a Hugging Face id (`Qwen/Qwen3-8B-GGUF`), a local file
 (`./model.gguf`) or a directory with `cortexj-model.json` (a bundle).
 
 Plan/pull/run options:
@@ -44,12 +45,12 @@ Plan/pull/run options:
 | `--offline` | forbid network access; uncached artifacts fail with `CORTEXJ-MODEL-1003` |
 | `--limit-mb <n>` | hard memory limit in MiB (planner + load-time re-check) |
 | `--lockfile <path>` | enforce the pinned plan (`PINNED_PLAN`) |
-| `--lockfile-out <path>` | write the lockfile for the produced plan |
+| `--lockfile-out <path>` | write the lockfile (`plan` only) |
 
 ## Execution
 
 ```bash
-java -jar cli/target/cortexj-cli-*.jar run <model> --prompt "Explain MVCC"
+java -jar cortexj-cli-1.0.4.jar run <model> --prompt "Explain MVCC"
 ```
 
 `run` resolves, plans, pulls if needed and executes. Generation parameters are
@@ -59,12 +60,12 @@ java -jar cli/target/cortexj-cli-*.jar run <model> --prompt "Explain MVCC"
 
 ```bash
 # lockfiles: reproducible plans
-java -jar cli/target/cortexj-cli-*.jar plan Qwen/Qwen3-8B --lockfile-out release.lock
-java -jar cli/target/cortexj-cli-*.jar run Qwen/Qwen3-8B --lockfile release.lock
+java -jar cortexj-cli-1.0.4.jar plan Qwen/Qwen3-8B-GGUF --lockfile-out release.lock
+java -jar cortexj-cli-1.0.4.jar run Qwen/Qwen3-8B-GGUF --lockfile release.lock
 
 # air-gap bundles
-java -jar cli/target/cortexj-cli-*.jar bundle create <model> --out ./bundle
-java -jar cli/target/cortexj-cli-*.jar bundle verify ./bundle
+java -jar cortexj-cli-1.0.4.jar bundle create <model> --out ./bundle
+java -jar cortexj-cli-1.0.4.jar bundle verify ./bundle
 ```
 
 Bundle options: `bundle create` accepts `--offline` (cache-only) — see
@@ -74,8 +75,8 @@ verification fails.
 ## Cache management
 
 ```bash
-java -jar cli/target/cortexj-cli-*.jar cache list     # size + key per artifact, total
-java -jar cli/target/cortexj-cli-*.jar cache clean    # remove everything evictable
+java -jar cortexj-cli-1.0.4.jar cache list     # size + key per artifact, total
+java -jar cortexj-cli-1.0.4.jar cache clean    # remove everything evictable
 ```
 
 The cache lives in `~/.cortexj/cache`; pinned (in-use) entries survive `clean`
@@ -84,7 +85,7 @@ The cache lives in `~/.cortexj/cache`; pinned (in-use) entries survive `clean`
 ## Conversion
 
 ```bash
-java -jar cli/target/cortexj-cli-*.jar convert ./model.gguf --to f16 --out ./converted
+java -jar cortexj-cli-1.0.4.jar convert ./model.gguf --to f16 --out ./converted
 ```
 
 `--to` is `f16` or `f32`; provenance (output sha256, converted tensor counts)
@@ -92,10 +93,20 @@ prints on success. Sources with no convertible tensors are refused with
 `CORTEXJ-CONV-7002` — see [Converters](converters.md#gguf-f32-f16) for the
 exact semantics.
 
+## Evaluation
+
+```bash
+java -jar cortexj-cli-1.0.4.jar eval suite.yaml --model "$MODEL" --store ./runs
+java -jar cortexj-cli-1.0.4.jar eval suite.yaml --model "$CANDIDATE" --store ./runs --baseline "$RUN_ID"
+```
+
+Use JDK 17+ and a text generation model. The [evaluation guide](platform/guardrails-eval-protocols.md#evaluation)
+includes a suite, dataset, exit codes and setup for Parquet.
+
 ## Training
 
 ```bash
-java -jar cli/target/cortexj-cli-*.jar train <modelPath> --dataset <jsonl> [--format sft|text|chat] [--rank 8] [--out ./adapter]
+java -jar cortexj-cli-1.0.4.jar train <modelPath> --dataset <jsonl> [--format sft|text|chat] [--chatTemplate qwen|llama3] [--rank 8] [--out ./adapter]
 ```
 
 Runs LoRA fine-tuning via the `TrainingJobs` API. Requires **Java 17+**; invoking
@@ -104,7 +115,7 @@ Runs LoRA fine-tuning via the `TrainingJobs` API. Requires **Java 17+**; invokin
 ## Serving
 
 ```bash
-java -jar cli/target/cortexj-cli-*.jar server <model> [--port 8080] [--bind 0.0.0.0] [--auth <token>]
+java -jar cortexj-cli-1.0.4.jar server <model> [--port 8080] [--bind 0.0.0.0] [--auth <token>]
 ```
 
 OpenAI-compatible server over one loaded model: `/v1/models`,

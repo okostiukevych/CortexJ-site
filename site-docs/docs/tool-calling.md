@@ -19,11 +19,11 @@ GenerationResponse response = generator.generate(
                 .build());
 
 if (response.finishReason() == FinishReason.TOOL_CALL) {
+    messages.add(ChatMessage.assistantToolCalls(response.toolCalls(), ""));
     for (ToolCall call : response.toolCalls()) {
         // call.id(), call.name(), call.arguments() - raw JSON, verbatim
         String result = executeYourTool(call.name(), call.arguments());
         // feed the result back, tied to the call by id:
-        messages.add(ChatMessage.assistantToolCalls(response.toolCalls(), ""));
         messages.add(ChatMessage.tool(call.id(), result));
     }
 }
@@ -83,9 +83,8 @@ model, unchanged — Spring executes your callbacks, CortexJ carries the
 proposals and the conversation history:
 
 ```java
-ChatModel model = new CortexJChatModel("Qwen/Qwen3-8B");
-
-ChatResponse answer = model.call(new Prompt("weather in Kiev?",
+try (CortexJChatModel model = new CortexJChatModel("Qwen/Qwen3-8B-GGUF")) {
+    ChatResponse answer = model.call(new Prompt("weather in Kiev?",
         ToolCallingChatOptions.builder()
                 .toolCallbacks(FunctionToolCallback
                         .builder("get_weather", (Map<String, Object> args) ->
@@ -94,6 +93,8 @@ ChatResponse answer = model.call(new Prompt("weather in Kiev?",
                         .inputType(Map.class)
                         .build())
                 .build()));
+    System.out.println(answer.getResult().getOutput().getText());
+}
 ```
 
 What happens per round:

@@ -16,7 +16,7 @@ Every verified setting in one table. Priority chain:
 | Trust policy | — | — | `.trustPolicy(TrustPolicy.*)` | `ALLOW_UNSIGNED_WITH_WARNING` is the default; see [trust policies](../production.md#trust-policies) |
 | Execution policy | — | — | `.executionPolicy(...)` | Soft scoring / rejection; never overrides hard constraints |
 | Executor | — | — | `.executor(...)` | Injected `ExecutorService`, closed with the platform; no uncontrolled threads |
-| Allow remote runtime | — | — | `.allowRemoteRuntime(true)` | Required for `openai-remote`, `ollama`, `triton` and `openvino` |
+| Allow remote runtime | — | — | `.allowRemoteRuntime(true)` | Defaults to `true`. Set to `false` to exclude remote execution, including HTTP servers on localhost. |
 | Ollama | `cortexj.ollama.host` | `CORTEXJ_OLLAMA_HOST` or `OLLAMA_HOST` | — | Defaults to `http://127.0.0.1:11434` |
 | Triton | `cortexj.triton.url` | `CORTEXJ_TRITON_URL` | — | Optional `CORTEXJ_TRITON_API_KEY` |
 | OpenVINO Model Server | `cortexj.openvino.url` | `CORTEXJ_OPENVINO_URL` | — | Optional `CORTEXJ_OPENVINO_API_KEY` |

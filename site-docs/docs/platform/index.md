@@ -13,6 +13,8 @@ can use a scalar projection worker. DJL decoder tests run on JDK 21.
 
 [Lab and Notebook 1.0.5](lab.md) runs JShell on JDK 17+ with an optional Jupyter kernel.
 
+[Guardrails, evaluation and protocols](guardrails-eval-protocols.md) are optional modules with their own requirements and limits.
+
 ## The tracks
 
 | Track | Modules today | Maturity |

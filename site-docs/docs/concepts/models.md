@@ -8,7 +8,7 @@ revision.
 ## Model references
 
 ```java
-ModelReference.of("Qwen/Qwen3-8B")        // Hugging Face id
+ModelReference.of("Qwen/Qwen3-8B");        // Hugging Face id
 ```
 
 A reference is just a string; which repository handles it is decided by provider

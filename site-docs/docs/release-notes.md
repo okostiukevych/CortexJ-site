@@ -16,7 +16,7 @@ Applications upgrading from 1.0.3 or a release candidate can follow the
 | [Train and PEFT](https://github.com/okostiukevych/CortexJ/releases/tag/train-1.0.4) | 1.0.4 | CPU F32 LoRA and checkpoint recovery on Java 17+. |
 | [Tensor and Autograd](https://github.com/okostiukevych/CortexJ/releases/tag/tensor-1.0.4) | 1.0.4 | F32 CPU, Vector and gradients on Java 21+. |
 | [Research and NN](https://github.com/okostiukevych/CortexJ/releases/tag/research-1.0.4) | 1.0.4 | Cards, citations, verified bundles and local NN state on Java 21+. |
-| Eval | 1.0.4-RC1 | Incubating evaluation API and runner on Java 17+. |
+| [Eval](platform/guardrails-eval-protocols.md#evaluation) | 1.0.4-RC1 | Incubating evaluation API and runner on Java 17+. |
 
 ## Runtime changes since 1.0.3
 

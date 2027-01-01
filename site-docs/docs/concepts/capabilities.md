@@ -29,7 +29,7 @@ try (ModelHandle model = platform.models().load(
         ModelReference.of("sentence-transformers/all-MiniLM-L6-v2"))) {
     EmbeddingCapability embedder = model.capability(EmbeddingCapability.class);
     EmbeddingResponse response = embedder.embed(
-            EmbeddingRequest.texts(List.of("hello", "world")));
+            EmbeddingRequest.texts(java.util.Arrays.asList("hello", "world")));
     float[] vector = response.vectors().get(0);
 }
 ```

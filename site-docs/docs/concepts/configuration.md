@@ -14,7 +14,7 @@ The full settings table lives in the
 ```java
 CortexJ platform = CortexJ.builder()
         .offlineMode(true)
-        .allowRemoteRuntime(true)
+        .allowRemoteRuntime(false)
         .trustPolicy(TrustPolicy.TRUSTED_ONLY)
         .executionPolicy(new PrivacyPolicy())
         .build();
@@ -34,11 +34,11 @@ CortexJ platform = CortexJ.builder().offlineMode(true).build();
 ```
 
 ```bash
-java -Dcortexj.offline=true -jar cortexj-cli-*.jar plan <model>
+java -Dcortexj.offline=true -jar cortexj-cli-1.0.4.jar plan <model>
 ```
 
 ```bash
-CORTEXJ_OFFLINE=1 java -jar cortexj-cli-*.jar plan <model>
+CORTEXJ_OFFLINE=1 java -jar cortexj-cli-1.0.4.jar plan <model>
 ```
 
 In offline mode remote repositories and remote runtimes are excluded entirely, and

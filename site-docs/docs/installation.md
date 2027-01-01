@@ -96,8 +96,10 @@ LTS-specific lives behind the `PlatformModule` SPI:
     air-gap bundles, ONNX embeddings, OpenAI-compatible remote runtimes, streaming.
 - **Java 21+** — the platform module uses virtual threads for I/O orchestration
     (downloads, remote calls) behind the same API.
-- **Java 9+ extras** (`Flow.Publisher` adapter, Spring AI / LangChain4j adapters)
-    live in separate JDK-profiled modules and never appear on the Java 8 classpath.
+- **Java 11+** — add `cortexj-streaming-flow` for `Flow.Publisher`.
+- **Java 17+** — Spring AI, Spring Boot, LangChain4j, evaluation and protocol
+    adapters are separate modules. Check the [platform overview](platform/index.md)
+    for the JDK requirements of each track.
 
 ## The CLI jar
 
@@ -105,6 +107,7 @@ The shaded `cortexj-cli` jar runs unchanged on Java 8 through 25 and reports the
 detected JVM:
 
 ```bash
+curl -fLO https://okostiukevych.github.io/CortexJ-maven/io/cortexj/cortexj-cli/1.0.4/cortexj-cli-1.0.4.jar
 java -jar cortexj-cli-1.0.4.jar doctor
 ```
 

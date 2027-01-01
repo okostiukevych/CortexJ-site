@@ -49,7 +49,7 @@ The result includes an escaped HTML table and a plain text fallback.
 The following standalone cell renders a matrix as SVG.
 
 ```java
-io.cortexj.lab.ChartRenderer.matrixHeatmapSvg("Weights", new double[][]{{0.1, 0.9}}).toWireToken()
+io.cortexj.lab.ChartRenderer.matrixHeatmapSvg("Weights", new double[][]{{0.1, 0.9}}).toWireToken();
 ```
 
 The host can queue a completed run's metrics with

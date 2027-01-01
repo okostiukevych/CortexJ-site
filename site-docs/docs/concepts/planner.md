@@ -61,7 +61,9 @@ hides behind a remote's 404.
 ## Quality profiles
 
 ```java
-ExecutionRequest.qualityProfile(QualityProfile.MEMORY_FIRST)
+ExecutionRequest request = ExecutionRequest.builder(ModelReference.ofFile("./model.gguf"))
+        .qualityProfile(QualityProfile.MEMORY_FIRST)
+        .build();
 ```
 
 Quality profiles map to built-in scoring rules (`QualityProfileRule`); the chosen
@@ -84,7 +86,7 @@ public final class PrivacyPolicy implements ExecutionPolicy {
             return PolicyDecision.reject(ReasonCode.USER_REQUIREMENT_CONFLICT,
                     "remote execution is forbidden by the privacy policy");
         }
-        return PolicyDecision.neutral();
+        return PolicyDecision.allow();
     }
 }
 ```
@@ -99,15 +101,15 @@ CortexJ platform = CortexJ.builder()
 
 `PolicyDecision` options:
 
-- `neutral()` — no opinion;
+- `allow()` — no opinion;
 - `reject(reasonCode, message)` — the candidate is removed and reported with the reason;
-- `scoreAdjustment(delta, reasonCode, message)` — a soft scoring shift.
+- `adjust(delta, reasonCode, message)` — a soft scoring shift.
 
 !!! warning "Scores never override hard constraints"
-    A `scoreAdjustment` can reorder candidates but can never make a memory-oversized
+    A score adjustment can reorder candidates but can never make a memory-oversized
     or task-unsupported candidate viable.
 
-`PolicyDecision.neutral()` is exposed as the example above; a candidate must be
+`PolicyDecision.allow()` is exposed as the example above; a candidate must be
 allowed by every registered policy. For organization-wide rules without code see
 [enterprise runtime policy](../production.md#enterprise-runtime-policy) — a
 centrally supplied properties file applied to every plan.
@@ -135,8 +137,8 @@ WARNING. See [benchmark hints](../production.md#benchmark-hints).
 A lockfile pins a plan (`PINNED_PLAN`) and the model revision (`PINNED_MODEL`):
 
 ```bash
-java -jar cortexj-cli-*.jar plan Qwen/Qwen3-8B --lockfile-out release.lock
-java -jar cortexj-cli-*.jar run Qwen/Qwen3-8B --lockfile release.lock
+java -jar cortexj-cli-1.0.4.jar plan Qwen/Qwen3-8B-GGUF --lockfile-out release.lock
+java -jar cortexj-cli-1.0.4.jar run Qwen/Qwen3-8B-GGUF --lockfile release.lock
 ```
 
 Running with `--lockfile` must reproduce the locked runtime and artifact, or fail
@@ -148,11 +150,11 @@ checksum must match — a swapped binary under the same file name is rejected. S
 ## Ask first
 
 ```bash
-java -jar cortexj-cli-*.jar plan Qwen/Qwen3-8B --offline
+java -jar cortexj-cli-1.0.4.jar plan Qwen/Qwen3-8B-GGUF --offline
 ```
 
-`plan` answers what will happen — runtime, device, memory, reasons — before anything
-is downloaded or started.
+`plan` answers what will happen — runtime, device, memory, reasons — before model weights are downloaded.
+Offline planning needs a locally resolvable model.
 
 ## Next steps
 

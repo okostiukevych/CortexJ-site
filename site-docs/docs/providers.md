@@ -8,8 +8,11 @@ All three are `ServiceLoader` plugins with public SPI packages
 
 ### Declare yourself honestly
 
+The following fragments belong to the same provider. Implement the native
+library check and `open` for your runtime, then register the concrete class.
+
 ```java
-public final class MyRuntimeProvider implements RuntimeProvider {
+public abstract class MyRuntimeProvider implements RuntimeProvider {
 
     private final RuntimeId id = RuntimeId.of("my-runtime");
 
@@ -104,7 +107,11 @@ The repository subsystem is responsible **only** for discovery and resolution of
 artifacts — it never executes models.
 
 ```java
-public final class MyRepositoryProvider implements ModelRepositoryProvider {
+public abstract class MyRepositoryProvider implements ModelRepositoryProvider {
+
+    protected abstract boolean isCachedLocally(ModelReference reference);
+    protected abstract String lookupImmutableRevision(ModelReference reference);
+    protected abstract ResolvedArtifact locate(ModelReference reference, String revision);
 
     @Override
     public RepositoryId id() { return RepositoryId.of("my-repo"); }
@@ -122,13 +129,14 @@ public final class MyRepositoryProvider implements ModelRepositoryProvider {
                     "Pre-download the model or configure a local mirror.");
         }
         String revision = lookupImmutableRevision(reference);
+        ResolvedArtifact resolved = locate(reference, revision);
         ModelDescriptor descriptor = ModelDescriptor.builder(reference.value())
                 .revision(revision)
                 .task(TaskCapability.TEXT_GENERATION)
                 .trustNote(null)   // set a note when YOU cannot vouch for the model
-                .artifact(artifact)
+                .artifact(resolved.artifact())
                 .build();
-        List<ResolvedArtifact> artifacts = ...;
+        List<ResolvedArtifact> artifacts = java.util.Collections.singletonList(resolved);
         return new ResolvedModel(descriptor, revision, id(), artifacts);
     }
 }
@@ -154,7 +162,7 @@ Artifact locations are `URI`s: `file:` for local content (no download),
 `https:`/`http:` for remote (downloaded with checksum validation, size limits,
 retries and progress events). `downloadHeaders()` carries per-request auth headers.
 
-Register in
+Implement the three lookup methods using local data in offline mode. Register the concrete subclass in
 `src/main/resources/META-INF/services/io.cortexj.spi.repository.ModelRepositoryProvider`:
 
 ```text
@@ -170,14 +178,16 @@ integrate by registering on a platform built with test providers.
 
 ## The TCK
 
+Implement the indicated protected methods in concrete test classes so the test runner executes the contracts.
+
 ```java
-class MyProviderTckTest extends RuntimeProviderContract {
+abstract class MyProviderTckTest extends RuntimeProviderContract {
     // provider(), plus your provider-specific honest-behavior tests
 }
 ```
 
 ```java
-class MyRepositoryTckTest extends RepositoryProviderContract {
+abstract class MyRepositoryTckTest extends RepositoryProviderContract {
     // provider(), knownReference(), unknownReference()
 }
 ```

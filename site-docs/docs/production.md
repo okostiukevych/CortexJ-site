@@ -18,7 +18,7 @@ CortexJ platform = CortexJ.builder().offlineMode(true).build();
 or
 
 ```bash
-java -Dcortexj.offline=true -jar cortexj-cli-*.jar plan <model>
+java -Dcortexj.offline=true -jar cortexj-cli-1.0.4.jar plan <model>
 ```
 
 Uncached artifacts fail with `CORTEXJ-MODEL-1003` (*not cached and offline mode is
@@ -29,8 +29,8 @@ active*) plus remediation. Remote runtime candidates are excluded.
 Create a bundle from a resolved model (or a local GGUF file):
 
 ```bash
-java -jar cortexj-cli-*.jar bundle create Qwen/Qwen3-8B --out ./release-bundle
-java -jar cortexj-cli-*.jar bundle create ./local-model.gguf --out ./release-bundle
+java -jar cortexj-cli-1.0.4.jar bundle create Qwen/Qwen3-8B-GGUF --out ./release-bundle
+java -jar cortexj-cli-1.0.4.jar bundle create ./local-model.gguf --out ./release-bundle
 ```
 
 The bundle directory contains:
@@ -54,7 +54,7 @@ failed run never leaves a half-written bundle behind.
 Verify before deployment:
 
 ```bash
-java -jar cortexj-cli-*.jar bundle verify ./release-bundle
+java -jar cortexj-cli-1.0.4.jar bundle verify ./release-bundle
 ```
 
 Checks: manifest present (non-symlink) and parseable, schema major version supported
@@ -66,14 +66,14 @@ stay inside the bundle (path-traversal safe). The exit code is non-zero on any i
 Run from a bundle offline — a bundle is itself a local repository:
 
 ```bash
-java -Dcortexj.offline=true -jar cortexj-cli-*.jar run ./release-bundle --prompt "hi"
+java -Dcortexj.offline=true -jar cortexj-cli-1.0.4.jar run ./release-bundle --prompt "hi"
 ```
 
 ## Lockfiles
 
 ```bash
-java -jar cortexj-cli-*.jar plan Qwen/Qwen3-8B --lockfile-out release.lock
-java -jar cortexj-cli-*.jar run Qwen/Qwen3-8B --lockfile release.lock
+java -jar cortexj-cli-1.0.4.jar plan Qwen/Qwen3-8B-GGUF --lockfile-out release.lock
+java -jar cortexj-cli-1.0.4.jar run Qwen/Qwen3-8B-GGUF --lockfile release.lock
 ```
 
 `--lockfile` enforces `PINNED_PLAN`: the planner must reproduce the locked runtime and
@@ -185,7 +185,7 @@ requireVerifiedArtifacts=true
 # false = non-CPU (GPU/NPU) device candidates are rejected
 allowGpu=false
 
-# false = remote runtimes are rejected (default remote set: openai-remote)
+# false rejects REMOTE devices, REMOTE artifacts and configured runtime ids
 allowRemote=false
 remoteRuntimes=vendor-cloud,openai-remote
 ```
@@ -218,7 +218,7 @@ bench.onnx,qwen3,*,cpu,latencyMillis=180
 ```
 
 - `family` matches as a lowercase substring of the model reference (`qwen3` matches
-    `Qwen/Qwen3-8B`).
+    `Qwen/Qwen3-8B-GGUF`).
 - Metrics: `throughputTokensPerSecond` (higher better), `latencyMillis` (lower
     better), `memoryGb` (lower better).
 - Scoring is a bounded, deterministic function of the file alone: the same file

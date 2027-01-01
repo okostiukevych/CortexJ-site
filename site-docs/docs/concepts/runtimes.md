@@ -34,8 +34,9 @@ execution policy before choosing a provider.
 
 The device column lists descriptor capabilities. The default LiteRT-LM runner
 uses CPU. For HTTP providers the server determines the execution device.
-Enable `.allowRemoteRuntime(true)` for Ollama, Triton, OVMS and OpenAI-compatible
-endpoints, including local HTTP servers. Offline mode excludes these providers.
+The builder allows remote runtimes by default. This includes Ollama, Triton, OVMS
+and OpenAI-compatible endpoints, even on localhost. Use `.allowRemoteRuntime(false)`
+to exclude them while allowing model downloads. Offline mode also excludes them.
 Models must already be available on the server.
 
 ## ONNX Runtime
@@ -51,7 +52,7 @@ try (ModelHandle model = platform.models().load(
         ModelReference.of("sentence-transformers/all-MiniLM-L6-v2"))) {
     EmbeddingCapability embedder = model.capability(EmbeddingCapability.class);
     EmbeddingResponse response = embedder.embed(
-            EmbeddingRequest.texts(List.of("hello", "world")));
+            EmbeddingRequest.texts(java.util.Arrays.asList("hello", "world")));
     float[] vector = response.vectors().get(0);
 }
 ```
@@ -96,12 +97,15 @@ export CORTEXJ_LLAMACPP_SERVER=/opt/homebrew/bin/llama-server
 java -jar cortexj-cli-1.0.4.jar run ./Qwen3-8B-Q4_K_M.gguf --prompt "hi"
 ```
 
-An already-running `llama-server` works too — point the remote runtime at it:
+To use an existing OpenAI-compatible server, set `CORTEXJ_REMOTE_BASE_URL`
+to its base URL and require `openai-remote`. Use a model id the server accepts.
+The HTTP guard blocks loopback and private addresses by default. For local
+inference, prefer the managed command above. For a trusted intranet endpoint
+review the [private-host setting](../reference/configuration-properties.md)
+and the credentials available to the process before allowing private hosts.
 
 ```bash
-llama-server -m Qwen3-8B-Q4_K_M.gguf --port 8080
-export CORTEXJ_REMOTE_BASE_URL=http://localhost:8080
-java -jar cortexj-cli-1.0.4.jar run Qwen/Qwen3-8B-GGUF --prompt "hi"
+java -jar cortexj-cli-1.0.4.jar run "$MODEL" --runtime openai-remote --prompt "hi"
 ```
 
 To force CPU execution, set `gpuLayers` to zero or use
@@ -116,11 +120,11 @@ rejected candidate with a reason.
 ## OpenAI-compatible remote
 
 The `openai-remote` provider targets any OpenAI-compatible endpoint — vLLM,
-`llama-server`, gateways. Remote execution requires an explicit opt-in:
+`llama-server`, gateways. To prevent remote execution on a platform that can still download models, use
 
 ```java
 CortexJ platform = CortexJ.builder()
-        .allowRemoteRuntime(true)
+        .allowRemoteRuntime(false)
         .build();
 ```
 

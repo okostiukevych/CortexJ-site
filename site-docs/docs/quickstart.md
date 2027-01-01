@@ -1,9 +1,14 @@
 # Quickstart
 
-Three complete, runnable programs: text generation, streaming, embeddings. This
-is the whole product surface for a first day.
+Start with the complete Java program below. The streaming and embedding examples
+show how to adapt it. Use the [installation guide](installation.md) to choose a
+starter and install the runtime required by your model.
 
 ## 1. Text generation
+
+This example needs `llama-server` on your path and room for the selected
+quantization of an 8B model. For a smaller machine, substitute a smaller
+compatible GGUF file using `ModelReference.ofFile("./model.gguf")`.
 
 ```java
 import io.cortexj.CortexJ;
@@ -17,11 +22,11 @@ import io.cortexj.error.CortexJException;
 public class LegacyApp {
     public static void main(String[] args) {
         try (CortexJ platform = CortexJ.builder()
-                .allowRemoteRuntime(true)
+                .allowRemoteRuntime(false)
                 .build()) {
 
             try (ModelHandle model = platform.models()
-                    .load(ModelReference.of("Qwen/Qwen3-8B"))) {
+                    .load(ModelReference.of("Qwen/Qwen3-8B-GGUF"))) {
 
                 TextGenerationCapability generator =
                         model.capability(TextGenerationCapability.class);
@@ -42,23 +47,24 @@ public class LegacyApp {
 
 ### What just happened
 
-1. **Resolution** — the reference `Qwen/Qwen3-8B` resolves to an immutable
+1. **Resolution** — the reference `Qwen/Qwen3-8B-GGUF` resolves to an immutable
     revision (a Hugging Face commit hash). What you resolved is what runs.
 2. **Planning** — the [execution planner](concepts/planner.md) collects candidate
     runtimes, applies hard constraints (JVM version, memory, task support,
     offline rules), scores survivors deterministically (including
     [probe health](concepts/planner.md#probe-health)) and produces a plan that
     explains every choice — including rejections.
-3. **Execution** — the winning runtime executes: locally through
-    [llama.cpp](concepts/runtimes.md#llamacpp) or
-    [ONNX](concepts/runtimes.md#onnx-runtime), or remotely through an
-    [OpenAI-compatible endpoint](concepts/runtimes.md#openai-compatible-remote).
-    If the first choice cannot run, the planner walks a fallback chain — and
-    tells you.
+3. **Execution** — for local GGUF generation the [llama.cpp provider](concepts/runtimes.md#llamacpp)
+    starts `llama-server`. The [ONNX provider](concepts/runtimes.md#onnx-runtime)
+    supports the embedding example below. The [runtime table](concepts/runtimes.md)
+    lists the tasks and formats each provider accepts.
 4. **Cleanup** — the model handle stops its runtime (a managed `llama-server`
     process is shut down gracefully), the platform closes executors and caches.
 
 ## 2. Token streaming
+
+Use this inside the model scope above with `io.cortexj.stream.*` imported.
+Keep the handle open until completion, cancellation or error.
 
 ```java
 GenerationRequest request = GenerationRequest.prompt("Count to five");
@@ -84,13 +90,15 @@ generator.stream(request).subscribe(new TokenConsumer() {
 
 ## 3. Embeddings
 
+Use the open platform from the first example and import `io.cortexj.inference.*`.
+
 ```java
 try (ModelHandle model = platform.models().load(
         ModelReference.of("sentence-transformers/all-MiniLM-L6-v2"))) {
     EmbeddingCapability embedder = model.capability(EmbeddingCapability.class);
 
     EmbeddingResponse response = embedder.embed(
-            EmbeddingRequest.texts(List.of("hello", "world")));
+            EmbeddingRequest.texts(java.util.Arrays.asList("hello", "world")));
     float[] vector = response.vectors().get(0);   // dim 384 for MiniLM
 }
 ```
@@ -103,15 +111,15 @@ model's `tokenizer.json` next to the weights automatically.
 
 ```bash
 java -jar cortexj-cli-1.0.4.jar doctor
-java -jar cortexj-cli-1.0.4.jar run Qwen/Qwen3-8B --prompt "hi"
+java -jar cortexj-cli-1.0.4.jar run Qwen/Qwen3-8B-GGUF --runtime llamacpp --prompt "hi"
 ```
 
 `doctor` checks your environment (runtimes, hardware, cache) before you depend
 on it; `run` resolves, plans, pulls if needed and executes.
 
 !!! tip "Ask before you run"
-    `cortexj plan Qwen/Qwen3-8B` shows the execution plan — runtime, hardware,
-    memory estimate and reasons — before anything is downloaded or started.
+    `java -jar cortexj-cli-1.0.4.jar plan Qwen/Qwen3-8B-GGUF --runtime llamacpp` shows the execution plan — runtime, hardware,
+    memory estimate and reasons — before downloading model weights. Resolution can fetch metadata.
 
 ## When something fails
 

@@ -1,8 +1,9 @@
 # Compatibility matrix
 
 The [API stability tiers](api-stability.md) guarantee what does **not** break.
-This page tracks what the runtime **does today**, and it is the source of the
-Product KPI: "planner valid-plan rate on curated compatibility matrix: ≥ 99%".
+The planner test checks 20 curated combinations using test providers. The target
+is a handled rate of at least 99%. For actual runtime support, see the
+[provider table](../concepts/runtimes.md) and run `doctor` on your machine.
 
 ## How the number is produced
 
@@ -16,11 +17,10 @@ The matrix is a versioned artifact in the repository
   loudly — never a silent plan with an ill-fitting candidate;
 - the handled rate must be ≥ 0.99, else CI fails.
 
-Expectations are lane-aware: JInfer requires Java 25+, the LibTorch backend
-requires Java 21+, so the same row yields a plan of `llamacpp` on a JDK 8 lane
-and a loud failure from `libtorch` on a JDK 8 lane where nothing can serve a
-safetensors artifact. The measured numbers below are **printed by CI**, not
-hand-reported.
+The fixtures model JInfer on Java 25+ and LibTorch on Java 21+. On JDK 8 a
+GGUF row can still select `llamacpp`, while a safetensors row that requires
+LibTorch must fail explicitly. The test id `remote-openai` corresponds to
+`openai-remote` in the CLI. LibTorch remains experimental.
 
 ## Matrix scope today
 
@@ -31,7 +31,7 @@ families:     Qwen3 (0.6B/8B, incl. vision), Mistral-7B, LLaMA 3.2 1B,
 runtimes:     llama.cpp (GGUF), ONNX (onnx), JInfer (GGUF, JDK 25+),
               remote-openai (remote), libtorch (safetensors, JDK 21+)
 combinations: 20 curated rows (release-gated)
-measured:     valid-plan rate ≥ 0.99 enforced by CI on all lanes
+target:       handled rate ≥ 0.99 enforced by CI on all lanes
 ```
 
 The matrix grows only via the repository file — a new model family or runtime

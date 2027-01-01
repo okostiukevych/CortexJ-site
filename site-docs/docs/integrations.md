@@ -5,13 +5,12 @@ the direct API stays the source of truth.
 
 ## Spring AI
 
-`cortexj-spring-ai` exposes a loaded CortexJ model as a Spring AI 2.0.1 `ChatModel`,
+`cortexj-spring-ai` exposes a loaded CortexJ model as a Spring AI 2.0.2 `ChatModel`,
 `StreamingChatModel` and `EmbeddingModel`. Requires Java 17+.
 
 !!! note "Version floor"
     The adapter fails fast at construction on Spring AI 1.x classpaths with
-    `CORTEXJ-CONF-0003` and the required minimum version — 1.x is end-of-life and
-    receives no fixes.
+    `CORTEXJ-CONF-0003` and the required minimum version.
 
 !!! note "Repository"
     Both dependencies resolve from the [CortexJ Maven repository](installation.md#1-add-the-cortexj-repository)
@@ -28,7 +27,7 @@ the direct API stays the source of truth.
 Blocking chat:
 
 ```java
-try (CortexJChatModel chat = new CortexJChatModel("Qwen/Qwen3-8B")) {
+try (CortexJChatModel chat = new CortexJChatModel("Qwen/Qwen3-8B-GGUF")) {
     ChatResponse response = chat.call(new Prompt(List.of(new UserMessage("hi"))));
     System.out.println(response.getResult().getOutput().getText());
 }
@@ -37,10 +36,11 @@ try (CortexJChatModel chat = new CortexJChatModel("Qwen/Qwen3-8B")) {
 Streaming chat (reactor):
 
 ```java
-try (CortexJStreamingChatModel chat = new CortexJStreamingChatModel("Qwen/Qwen3-8B")) {
+try (CortexJStreamingChatModel chat = new CortexJStreamingChatModel("Qwen/Qwen3-8B-GGUF")) {
     chat.stream(new Prompt(List.of(new UserMessage("hi"))))
         .map(r -> r.getResult().getOutput().getText())
-        .subscribe(System.out::print);
+        .doOnNext(System.out::print)
+        .blockLast();
 }
 ```
 
@@ -53,7 +53,7 @@ Embeddings:
 try (CortexJEmbeddingModel embeddings = new CortexJEmbeddingModel("sentence-transformers/all-MiniLM-L6-v2")) {
     float[] vector = embeddings.embed("Java Virtual Threads");
     EmbeddingResponse response = embeddings.call(new EmbeddingRequest(List.of("a", "b"),
-            EmbeddingOptionsBuilder.builder().build()));
+            EmbeddingOptions.builder().build()));
 }
 ```
 
@@ -61,13 +61,16 @@ Each adapter constructor creates (and owns) its own `CortexJ` platform by defaul
 Pass an existing platform to share caches, executors and event listeners:
 
 ```java
-CortexJ platform = CortexJ.builder().build();
-CortexJChatModel chat = new CortexJChatModel(platform, "Qwen/Qwen3-8B");   // platform NOT closed by the adapter
+try (CortexJ platform = CortexJ.builder().build();
+     CortexJChatModel chat = new CortexJChatModel(platform, "Qwen/Qwen3-8B-GGUF")) {
+    // The caller owns the shared platform. Close the adapter first.
+    System.out.println(chat.call(new Prompt("hi")).getResult().getOutput().getText());
+}
 ```
 
 The model reference is planned by the CortexJ planner exactly like direct API usage:
 ONNX/llama.cpp locally, `openai-remote` when `cortexj.remote.base.url` is configured.
-Use `CortexJ.builder().allowRemoteRuntime(true)` plus environment variables to target
+The builder permits remote runtimes by default. Use environment variables to target
 vLLM / llama-server / gateways.
 
 Tool calling through the adapter (Spring runs the loop, CortexJ carries the calls)
@@ -76,7 +79,7 @@ is documented on its own page: [Tool calling](tool-calling.md).
 ## Spring Boot starter
 
 `cortexj-spring-boot-starter` auto-configures the platform and an auto-wired
-`ChatModel` from `cortexj.*` properties. Requires Java 17+ and Spring Boot 4.x
+`ChatModel` from `cortexj.*` properties. Requires Java 17+ and targets Spring Boot 4.1.2
 (the Framework 7 generation the Spring AI 2.x adapter targets).
 
 ```xml
@@ -89,7 +92,7 @@ is documented on its own page: [Tool calling](tool-calling.md).
 
 ```yaml
 cortexj:
-  model: Qwen/Qwen3-8B            # wires a ChatModel bean
+  model: Qwen/Qwen3-8B-GGUF            # wires a ChatModel bean
   offline: false
   allow-remote-runtime: true
   trust-policy: ALLOW_UNSIGNED_WITH_WARNING
@@ -135,7 +138,7 @@ Honest boundaries:
 
 ## LangChain4j
 
-`cortexj-langchain4j` exposes a loaded CortexJ model as LangChain4j 1.22.x `ChatModel`,
+`cortexj-langchain4j` exposes a loaded CortexJ model as LangChain4j 1.22.0 `ChatModel`,
 `StreamingChatModel` and `EmbeddingModel`. Requires Java 17+.
 
 ```xml
@@ -149,7 +152,7 @@ Honest boundaries:
 Chat:
 
 ```java
-try (CortexJChatModel chat = new CortexJChatModel("Qwen/Qwen3-8B")) {
+try (CortexJChatModel chat = new CortexJChatModel("Qwen/Qwen3-8B-GGUF")) {
     ChatResponse response = chat.chat(
             ChatRequest.builder().messages(UserMessage.from("hi")).build());
     System.out.println(response.aiMessage().text());
@@ -163,13 +166,15 @@ Token usage and finish reasons are mapped to LangChain4j types (`TokenUsage`,
 Streaming:
 
 ```java
-try (CortexJStreamingChatModel chat = new CortexJStreamingChatModel("Qwen/Qwen3-8B")) {
+try (CortexJStreamingChatModel chat = new CortexJStreamingChatModel("Qwen/Qwen3-8B-GGUF")) {
+    var done = new java.util.concurrent.CompletableFuture<ChatResponse>();
     chat.chat(ChatRequest.builder().messages(UserMessage.from("hi")).build(),
             new StreamingChatResponseHandler() {
                 @Override public void onPartialResponse(String token) { System.out.print(token); }
-                @Override public void onCompleteResponse(ChatResponse r) { }
-                @Override public void onError(Throwable t) { t.printStackTrace(); }
+                @Override public void onCompleteResponse(ChatResponse r) { done.complete(r); }
+                @Override public void onError(Throwable t) { done.completeExceptionally(t); }
             });
+    done.join();
 }
 ```
 

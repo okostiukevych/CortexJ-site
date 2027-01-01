@@ -1,0 +1,83 @@
+{% macro icon(name) -%}<svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#i-{{name}}"></use></svg>{%- endmacro %}
+{% set assets = 'assets/'|url %}
+{% set home = './'|url %}
+{% set overview = page.url == 'docs/' %}
+<!DOCTYPE html>
+<html lang="en" data-root="{{ home }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ page.title|e }} · CortexJ Docs</title>
+<meta name="description" content="{{ (page.meta.description or config.site_description)|e }}">
+<link rel="canonical" href="{{ page.canonical_url }}">
+<link rel="icon" href="{{ assets }}cortexj-brain-mark.png">
+<script>try{if(localStorage.getItem('cj-palette')==='light') document.documentElement.dataset.theme='light'}catch{}</script>
+<link rel="stylesheet" href="{{ assets }}brand.css">
+<link rel="stylesheet" href="{{ assets }}docs.css">
+<script defer src="{{ assets }}docs.js"></script>
+</head>
+<body>
+<svg hidden style="display:none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h12"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+<symbol id="i-out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+<symbol id="i-next" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/></symbol>
+<symbol id="i-doc" viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5zM13 3v6h6M9 13h6m-6 4h4"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5l14 14"/></symbol>
+<symbol id="i-stack" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5-10-5zm0 5 10 5 10-5M2 17l10 5 10-5"/></symbol>
+<symbol id="i-command" viewBox="0 0 24 24"><path d="M3 5l7 7-7 7m10 0h8"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></symbol>
+<symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8L20 9h-8z"/></symbol>
+<symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 3h9l10 10-9 9L3 12z"/><circle cx="8" cy="8" r="1"/></symbol>
+</defs></svg>
+<a class="skip" href="#article">Skip to content</a>
+<header class="mast">
+  <div class="bar">
+    <button id="openNav" class="square mobile" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false">{{icon('menu')}}</button>
+    <a class="brand" href="{{ home }}" aria-label="CortexJ home"><img src="{{ assets }}cortexj-brand-logo.png" width="133" alt="CortexJ"></a>
+    <a class="docs-link" href="{{'docs/'|url}}">Docs</a>
+    <button id="find" aria-label="Search documentation" aria-haspopup="dialog">{{icon('search')}} <span>Search documentation</span><kbd>⌘ K</kbd></button>
+    <a class="release" href="{{ 'docs/release-notes/'|url }}">v1.0.4</a>
+    <a class="github" href="https://github.com/okostiukevych/CortexJ">GitHub {{icon('out')}}</a>
+    <button id="theme" class="square" aria-label="Switch theme">{{icon('sun')}}{{icon('moon')}}</button>
+  </div>
+</header>
+<div class="layout">
+<div id="scrim" hidden></div>
+<nav id="sidebar" aria-label="Documentation">
+ <div class="mobile side-title">Documentation <button id="closeNav" class="square" aria-label="Close navigation">{{icon('close')}}</button></div>
+ {% for group in nav %}
+ <section>
+  <h2>{{icon(['bolt','tag','stack','command','book','doc'][loop.index0])}}{{group.title|e}}</h2>
+  {% for entry in group.children %}
+  <a href="{{entry.url|url}}"{% if entry.active %} aria-current="page"{% endif %}>{{entry.title|e}}</a>
+  {% endfor %}
+ </section>
+ {% endfor %}
+ <a class="source" href="https://github.com/okostiukevych/CortexJ">GitHub {{icon('out')}}</a>
+</nav>
+<main id="article" tabindex="-1">
+ <div class="crumb"><a href="{{'docs/'|url}}">Docs</a><span>/</span>{{page.parent.title|e}}<span>/</span><b>{{page.title|e}}</b></div>
+ {% if page.toc %}
+ <details class="compact-toc"><summary>On this page</summary><div data-outline></div></details>
+ {% endif %}
+ <article class="prose{% if overview %} overview{% endif %}">{{ page.content }}</article>
+ <div class="meta"><a href="{{ page.canonical_url }}">Permalink {{icon('out')}}</a><a href="https://github.com/okostiukevych/CortexJ-site/blob/main/site-docs/{{page.file.src_uri}}">View source {{icon('out')}}</a></div>
+ <nav class="pager" aria-label="Page navigation">
+ {% if page.previous_page %}<a rel="prev" href="{{page.previous_page.url|url}}"><span>{{icon('next')}} Previous</span>{{page.previous_page.title|e}}</a>{% endif %}
+ {% if page.next_page %}<a rel="next" href="{{page.next_page.url|url}}"><span>Next {{icon('next')}}</span>{{page.next_page.title|e}}</a>{% endif %}
+ </nav>
+</main>
+<aside class="rail"><div>On this page</div><nav aria-label="On this page" data-outline></nav><a class="back" href="#article">↑ &nbsp; Back to top</a></aside>
+</div>
+<dialog id="search" aria-label="Search documentation">
+ <div class="search-entry">{{icon('search')}}<input type="search" id="query" placeholder="Search guides, APIs and commands" aria-label="Search" autocomplete="off"><button aria-label="Close search" class="square" id="cancel">{{icon('close')}}</button></div>
+ <div id="count" role="status"></div>
+ <div id="hits"></div>
+ <div class="hints"><span>↑ ↓ &nbsp; Navigate</span><span>↵ &nbsp; Open</span><span>esc &nbsp; Close</span></div>
+</dialog>
+</body></html>

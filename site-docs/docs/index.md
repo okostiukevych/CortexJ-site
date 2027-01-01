@@ -24,9 +24,12 @@ chosen execution path was selected.
     chains, and a full explanation for every plan. Provider order never decides.
 - **Java 8 → 25** — starters for every LTS line. The same business code, a
     fail-fast starter/JVM validation, virtual threads from Java 21+.
-- **Runtimes are plugins** — ONNX Runtime, llama.cpp (managed llama-server bridge),
-    OpenAI-compatible remote runtimes (vLLM, llama-server, gateways) and DJL,
-    discovered via `ServiceLoader`.
+- **[Runtime providers](concepts/runtimes.md)** — the starters include ONNX Runtime,
+    llama.cpp, OpenAI-compatible endpoints, Ollama, Triton, OpenVINO Model Server,
+    MLX, ONNX Runtime GenAI, LiteRT and ExecuTorch. The CLI adds DJL.
+    JInfer and isolated execution are optional.
+- **[Guardrails, evaluation and protocols](platform/guardrails-eval-protocols.md)** —
+    check generated content, compare model runs and connect MCP tools or A2A tasks.
 - **Integrations** — Spring AI, LangChain4j and OpenTelemetry adapters.
 - **Production-ready** — model lockfiles, verified air-gap bundles, offline
     deployment, trust policies and observability metrics.

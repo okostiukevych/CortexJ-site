@@ -6,9 +6,10 @@ repo_name: okostiukevych/CortexJ-site
 docs_dir: site-docs
 site_dir: _site
 nav:
-  - Home: docs/index.md
-  - Installation: docs/installation.md
-  - Quickstart: docs/quickstart.md
+  - Getting started:
+      - Overview: docs/index.md
+      - Installation: docs/installation.md
+      - Quickstart: docs/quickstart.md
   - CortexJ 1.0.4:
       - Release notes: docs/release-notes.md
       - Migration guide: docs/migration.md
@@ -19,13 +20,15 @@ nav:
       - Hardware & memory: docs/concepts/hardware.md
       - Capabilities: docs/concepts/capabilities.md
       - Configuration: docs/concepts/configuration.md
-  - CLI reference: docs/cli.md
-  - Integrations: docs/integrations.md
-  - Tool calling: docs/tool-calling.md
-  - Production: docs/production.md
-  - Declarative API: docs/declarative.md
-  - Converters: docs/converters.md
-  - Provider SPI: docs/providers.md
+  - Developer guides:
+      - CLI reference: docs/cli.md
+      - Integrations: docs/integrations.md
+      - Tool calling: docs/tool-calling.md
+      - Guardrails, eval & protocols: docs/platform/guardrails-eval-protocols.md
+      - Production: docs/production.md
+      - Declarative API: docs/declarative.md
+      - Converters: docs/converters.md
+      - Provider SPI: docs/providers.md
   - Platform tracks:
       - Overview: docs/platform/index.md
       - Lab & Notebook: docs/platform/lab.md
@@ -45,28 +48,10 @@ nav:
 theme:
   name: material
   language: en
-  font:
-    text: Public Sans
-    code: JetBrains Mono
-  palette:
-    - scheme: default
-      toggle:
-        icon: material/brightness-7
-        name: Switch to dark mode
-    - scheme: slate
-      toggle:
-        icon: material/brightness-4
-        name: Switch to light mode
-  features:
-    - navigation.sections
-    - navigation.top
-    - navigation.footer
-    - search.highlight
-    - search.suggest
-    - content.code.copy
-    - toc.follow
-extra_css:
-  - assets/brand.css
+  custom_dir: overrides
+  font: false
+plugins:
+  - search
 markdown_extensions:
   - admonition
   - pymdownx.details
@@ -74,6 +59,7 @@ markdown_extensions:
   - pymdownx.superfences
   - pymdownx.highlight:
       anchor_linenums: true
+      pygments_lang_class: true
   - pymdownx.inlinehilite
   - toc:
       permalink: true

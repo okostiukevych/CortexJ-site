@@ -1,92 +1,91 @@
 # Lab & Notebook
 
-The Lab track gives JVM developers an interactive AI workflow without
-switching to a Python notebook. Everything runs on the JVM itself — no Python
-kernel, no sidecar. Modules: `cortexj-lab-api` (JShell session),
-`cortexj-notebook` (Jupyter kernel). Requires Java 17+.
+Lab is **incubating**. A full JDK 17 or later runs Java cells in JShell.
+The optional Notebook adapter connects a Jupyter frontend to that session.
+The kernel and renderers run entirely on the JVM.
 
-## LabSession
+## Choose the dependencies
 
-`LabSession` wraps the JDK's JShell in a managed, closable session. It inherits
-your **process classpath**, so your application's classes — including `CortexJ`
-itself — work directly in evaluated snippets:
+Configure [CortexJ Maven](https://okostiukevych.github.io/CortexJ-maven/)
+and import the [platform BOM](data.md#read-a-csv-and-split-the-rows).
+For the published RC6 BOM, Lab and Notebook resolve to 1.0.4-RC1.
+The corrections tracked in [#207](https://github.com/okostiukevych/CortexJ/issues/207)
+are under development. Use a source build to test them.
+
+- For JShell evaluation and display, add `io.cortexj:cortexj-lab-api`.
+- For the kernel, add `io.cortexj:cortexj-notebook`. It includes Lab API.
+- To create the Runtime platform in a cell, also add
+  `io.cortexj:cortexj-starter-java17`. Select a provider and a model
+  supported on your machine for generation.
+- For local experiment storage, add `io.cortexj:cortexj-experiments-local`.
+
+## Run Java in a session
+
+The session inherits the host classpath. The example below requires Lab API
+and the Java 17 starter. It checks whether Runtime is available without
+downloading a model.
 
 ```java
-try (LabSession lab = LabSession.create()) {
-    SnippetResult result = lab.eval("1 + 2");
-    System.out.println(result.value());      // "3"
+import io.cortexj.lab.LabSession;
 
-    // your code and CortexJ are right there:
-    lab.eval("var platform = io.cortexj.CortexJ.builder().build();");
-    lab.eval("platform.models()");
+try (var lab = LabSession.create()) {
+    var result = lab.eval("try (var platform = io.cortexj.CortexJ.builder()"
+            + ".offlineMode(true).build()) { System.out.println(platform.models() != null); }");
+    if (result.hasErrors()) throw new IllegalStateException(result.errors().toString());
+    System.out.println(result.stdout());
 }
 ```
 
-### SnippetResult — typed, never a stack-trace soup
+Use `SnippetResult.value()` for the final expression, `stdout()` and
+`stderr()` for captured output, and `errors()` for diagnostics. Release
+model handles and the platform when you finish using them.
+
+## Display data and charts
+
+In a Java cell, pass a [Frame](data.md) to
+`io.cortexj.lab.Displayable.table(frame).toWireToken()`.
+The source build includes an escaped HTML table and a plain text fallback.
+The following standalone cell renders a matrix as SVG.
 
 ```java
-SnippetResult result = lab.eval("intentionallyBad()");
-if (result.hasErrors()) {
-    result.errors();     // compile/diagnostic messages, one per problem
-} else {
-    result.value();      // the evaluated value as a string
+io.cortexj.lab.ChartRenderer.matrixHeatmapSvg("Weights", new double[][]{{0.1, 0.9}}).toWireToken()
+```
+
+The host can queue a completed run's metrics with
+`lab.display(ChartRenderer.experimentChartSvg(record))` before execution.
+Use numeric samples. The source build limits inline display content to
+1 MiB. Only run trusted notebooks and render trusted raw HTML or SVG.
+
+## Capture and export
+
+`lab.describeEnvironment()` describes the host at session creation.
+Use `lab.captureManifest().toJson()` for the versioned record. With an
+open [Experiments](experiments.md) run, `LabSession.create(run)` attaches
+`environment-manifest.json` to the run. Close the session before the run.
+
+```java
+try (var lab = io.cortexj.lab.LabSession.create()) {
+    var result = lab.eval("int count = 21; count * 2");
+    if (result.hasErrors()) throw new IllegalStateException(result.errors().toString());
+    lab.exportProjectSkeleton(java.nio.file.Path.of("demo"), "demo");
 }
 ```
 
-Compile errors and runtime failures come back as **structured messages** on the
-result — a notebook UI renders them per-line instead of dumping a stack trace.
+Review the files, configure the CortexJ Maven repository for the generated
+project or install the matching source build, then run
+`mvn -f demo/pom.xml test`. The test executes the exported program.
+Use a fresh directory and an explicit Java cell list for snippets that
+depend on excluded cells, JShell temporaries or custom dependencies.
 
-### Environment descriptor — reproducibly captured
+## Connect a frontend
 
-```java
-EnvironmentDescriptor env = lab.describeEnvironment();
-env.javaVersion();       // e.g. "25.0.4"
-env.jvmVendor();         // e.g. "Oracle Corporation"
-env.osArch();            // e.g. "macos-aarch64"
-env.availableCores();
-env.cortexjVersion();
-env.timestampMillis();   // captured at call time
-```
+Start `JupyterKernel` with the session, a nonempty private UTF-8 key and
+loopback ports. Use `-1` for ephemeral ports. Call `start()`, then
+`writeConnectionFile(privateDirectory)`. Connect an existing Jupyter
+client with that file and remove it after use. Closing the kernel also
+closes its session. The host owns the connection file and directory.
 
-Call it at the start of an interactive session and the snapshot describes the
-environment that produced every number after it — the same shape
-[Experiments](experiments.md) embed into runs.
-
-### Display contract
-
-`Displayable` renders values richly — `Displayable.table(headers, rows)`
-produces the table representation a notebook front-end shows. Chart and image
-renderers are tracked follow-ups, honestly not in 0.x.
-
-### Notebook → Maven export
-
-```java
-lab.exportProjectSkeleton(Path.of("my-project"), "com.example.myproject");
-```
-
-Writes a runnable starter project (starter-java17 based) from the session's
-work — the bridge from "played with it in a notebook" to "checked into the
-build".
-
-## Jupyter kernel
-
-`cortexj-notebook` implements the Jupyter wire protocol (ZeroMQ, HMAC-signed
-envelopes) as a Java kernel, with a live in-process contract test. Point
-Jupyter at the kernel and evaluate JVM code; the kernel's session inherits the
-process classpath, so Runtime model loads work interactively.
-
-Requirements: Java 17+, a Jupyter front-end that speaks the wire protocol.
-No Python in the execution path — the kernel is pure JVM.
-
-## Interaction with the rest of the platform
-
-- [Data](data.md) frames load and print in the session;
-- Runtime model loads and generations run live (the session inherits the
-    classpath);
-- what you settle on becomes an [Experiment](experiments.md) or a Maven
-    skeleton.
-
-## Next steps
-
-- [Experiments](experiments.md) — capture what you did interactively.
-- [Data](data.md) — load and fingerprint datasets inside the session.
+The [kernel profile](https://github.com/okostiukevych/CortexJ/blob/main/lab/README.md)
+covers Jupyter 5.3 execution, completion, output, cooperative interrupt
+and shutdown. Native calls may need process isolation. Interactive stdin
+and automatic frontend installation remain outside this profile.

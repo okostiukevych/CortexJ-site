@@ -9,6 +9,9 @@ nav:
   - Home: docs/index.md
   - Installation: docs/installation.md
   - Quickstart: docs/quickstart.md
+  - CortexJ 1.0.4:
+      - Release notes: docs/release-notes.md
+      - Migration guide: docs/migration.md
   - Concepts:
       - Models & repositories: docs/concepts/models.md
       - The execution planner: docs/concepts/planner.md

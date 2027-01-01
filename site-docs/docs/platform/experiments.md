@@ -1,8 +1,8 @@
-# Experiments 1.0.4
+# Experiments 1.0.5
 
 Save the inputs, metrics and output files of a run, then reopen it in a
-different process. [Experiments 1.0.4](https://github.com/okostiukevych/CortexJ/releases/tag/experiments-1.0.4)
-stabilizes the Java 17+ API and local filesystem store under
+different process. [Experiments 1.0.5](https://github.com/okostiukevych/CortexJ/releases/tag/experiments-1.0.5)
+supports the Java 17+ API and local filesystem store under
 [ADR-041](https://github.com/okostiukevych/CortexJ/blob/main/docs/adr/ADR-041-experiments-promotion.md).
 A replay descriptor identifies the inputs. Reproducing numerical results
 also depends on the execution environment.
@@ -10,7 +10,7 @@ also depends on the execution environment.
 ## Install
 
 Import the BOM when combining tracks. For a standalone store, pin
-`io.cortexj:cortexj-experiments-local:1.0.4` directly. It brings in
+`io.cortexj:cortexj-experiments-local:1.0.5` directly. It brings in
 `cortexj-experiments-api`. The API alone is sufficient to implement a provider.
 
 ```xml
@@ -25,7 +25,7 @@ Import the BOM when combining tracks. For a standalone store, pin
     <dependency>
       <groupId>io.cortexj</groupId>
       <artifactId>cortexj-bom</artifactId>
-      <version>1.0.4-RC7</version>
+      <version>1.0.4</version>
       <type>pom</type>
       <scope>import</scope>
     </dependency>
@@ -98,6 +98,10 @@ model filename and validates an optional 64-digit hexadecimal SHA-256.
 The caller verifies the actual model bytes. Runtime 1.0.4-RC1 can put
 `selected` in a generated lock. Supply the verified provider version
 before strict capture. Git metadata is opt-in.
+
+Experiments 1.0.5 reads the version of the Runtime API loaded by your application.
+The store preserves the platform version from a captured lock separately.
+Historical 1.0.4 records reflect the Runtime used to build the store.
 
 ## Replay and migration
 

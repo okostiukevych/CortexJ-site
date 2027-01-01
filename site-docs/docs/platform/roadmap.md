@@ -4,8 +4,8 @@
 [Train and PEFT 1.0.4](training.md) is stable for CPU F32 LoRA.
 [Research and NN 1.0.4](research.md) covers experiment replay and local NN state.
 [Data 1.0.4](data.md) covers eight adapters and ordered frame identity.
-[Experiments 1.0.4](experiments.md) covers local capture, replay inputs and retention.
-[Lab and Notebook 1.0.4](lab.md) covers JShell, the Jupyter 5.3 profile and Maven export.
+[Experiments 1.0.5](experiments.md) covers local capture, replay inputs and retention.
+[Lab and Notebook 1.0.5](lab.md) covers JShell, the Jupyter 5.3 profile and Maven export.
 Each track has independent release criteria and versioning.
 [#189](https://github.com/okostiukevych/CortexJ/issues/189) records the
 campaign. Maturity labels change after publication and artifact verification.
@@ -14,10 +14,10 @@ campaign. Maturity labels change after publication and artifact verification.
 
 | Track | Maturity | Graduation scope |
 |---|---|---|
-| Runtime / inference | stable 1.0.3 | independent Runtime release line |
+| Runtime / inference | stable 1.0.4 | independent Runtime release line |
 | Data | **stable 1.0.4** | materialized frames, eight adapters, seeded transforms and v2 fingerprints |
-| Experiments | **stable 1.0.4** | local store, versioned provenance, replay inputs and explicit retention |
-| Lab / Notebook | **stable 1.0.4** | JShell, Jupyter 5.3 profile, renderers, manifests and Maven export |
+| Experiments | **stable 1.0.5** | local store, versioned provenance, replay inputs and explicit retention |
+| Lab / Notebook | **stable 1.0.5** | JShell, Jupyter 5.3 profile, renderers, manifests and Maven export |
 | Tensor / Autograd | **stable 1.0.4** | CPU, Vector, gradients and CJTENSOR v1 |
 | Train / PEFT | **stable 1.0.4** | CPU LoRA, checkpoint recovery, precision and provenance |
 | Research / NN | **stable 1.0.4** | cards, citations, storage, verified replay and local NN state |

@@ -1,6 +1,6 @@
 # Lab & Notebook
 
-Lab and Notebook are **stable at 1.0.4** under [ADR-042](https://github.com/okostiukevych/CortexJ/blob/main/docs/adr/ADR-042-lab-notebook-promotion.md). A full JDK 17 or later runs Java cells in JShell.
+Lab and Notebook are **stable at 1.0.5** under [ADR-042](https://github.com/okostiukevych/CortexJ/blob/main/docs/adr/ADR-042-lab-notebook-promotion.md). A full JDK 17 or later runs Java cells in JShell.
 The optional Notebook adapter connects a Jupyter frontend to that session.
 The kernel and renderers run entirely on the JVM.
 
@@ -8,8 +8,8 @@ The kernel and renderers run entirely on the JVM.
 
 Configure [CortexJ Maven](https://okostiukevych.github.io/CortexJ-maven/)
 and import the [platform BOM](data.md#read-a-csv-and-split-the-rows).
-BOM `1.0.4-RC7` selects Lab and Notebook 1.0.4. You can also pin the two
-modules at `1.0.4` directly. Runtime and Eval stay at `1.0.4-RC1`.
+BOM `1.0.4` selects Lab and Notebook 1.0.5. You can also pin the two
+modules at `1.0.5` directly. Runtime is 1.0.4 and Eval remains at `1.0.4-RC1`.
 When upgrading from RC1, regenerate exported projects to pick up the
 comment and null handling fixes. Schema 1 manifests remain readable.
 
@@ -71,6 +71,10 @@ try (var lab = io.cortexj.lab.LabSession.create()) {
     lab.exportProjectSkeleton(java.nio.file.Path.of("demo"), "demo");
 }
 ```
+
+Lab 1.0.5 selects the BOM for the loaded Runtime when upgrading.
+If the Runtime metadata is missing, specify the BOM with
+`exportProjectSkeleton(target, projectId, bomVersion, cells)`.
 
 Review the files, configure the CortexJ Maven repository for the generated
 project or install the matching source build, then run

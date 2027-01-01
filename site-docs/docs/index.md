@@ -11,11 +11,10 @@ revision to use, which artifacts are compatible, which runtimes are installed, w
 hardware is available, whether memory suffices, what the fallback is — and *why* the
 chosen execution path was selected.
 
-!!! note "Status"
-    CortexJ is `1.0.3` and not yet on Maven Central. Artifacts are published
-    to the [CortexJ Maven repository](installation.md#1-add-the-cortexj-repository)
-    and to JitPack. The documentation describes the working platform as it
-    exists today.
+!!! note "CortexJ 1.0.4"
+    Install from the [CortexJ Maven repository](installation.md#1-add-the-cortexj-repository).
+    See the [release notes](release-notes.md) and [migration guide](migration.md)
+    for the version of each track and the upgrade steps.
 
 ## Why CortexJ
 
@@ -39,9 +38,9 @@ chosen execution path was selected.
     replay archives and restore local model parameters on JDK 21+.
 - **[Data 1.0.4](platform/data.md)** — typed frames, eight adapters,
     seeded splits and v2 fingerprints on JDK 17+.
-- **[Experiments 1.0.4](platform/experiments.md)** — capture replay inputs,
+- **[Experiments 1.0.5](platform/experiments.md)** — capture replay inputs,
     metrics and verified local artifacts on JDK 17+.
-- **[Lab and Notebook 1.0.4](platform/lab.md)** — run Java cells in JShell or Jupyter and export a Maven project.
+- **[Lab and Notebook 1.0.5](platform/lab.md)** — run Java cells in JShell or Jupyter and export a Maven project.
 
 ## Where to go next
 

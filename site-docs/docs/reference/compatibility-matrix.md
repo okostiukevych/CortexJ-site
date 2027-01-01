@@ -39,29 +39,30 @@ means a new row with declared viable providers, and the KPI harness settles
 whether the planner agrees. If you find a real-world combination the planner
 handles badly, the fix starts with adding the row to the matrix.
 
-## Lab and Notebook 1.0.4
+## Lab and Notebook 1.0.5
 
 [Lab](../platform/lab.md) requires a full JDK 17 or later. Import BOM
-`1.0.4-RC7` for both artifacts. Python is optional for Java execution.
+`1.0.4` for both artifacts. Python is optional for Java execution.
 
 | Workflow | Verified configuration |
 | --- | --- |
 | JShell session and Maven export | JDK 17, 21 and 25 on macOS |
 | Java wire conformance, cancellation and exported Maven test | Linux, macOS and Windows on JDK 25 |
 | Independent Jupyter client | `jupyter_client` 8.10.0 with the Java kernel |
-| Environment and experiment capture | Schema 1 manifests and Experiments 1.0.4 |
+| Environment and experiment capture | Schema 1 manifests and Experiments 1.0.5 |
 
-## Experiments 1.0.4
+## Experiments 1.0.5
 
 [Experiments](../platform/experiments.md) requires JDK 17+ and a local
 filesystem with atomic directory moves. The Java consumer runs on JDK 17,
-21 and 25 with BOM 1.0.4-RC6. Both modules use japicmp baseline 1.0.4.
+21 and 25 with BOM 1.0.4. Both modules use japicmp baseline 1.0.5.
 
 | Input | Reader and replay behavior |
 | --- | --- |
 | Unmarked or explicit v1 | Read-only. Replay refuses an ambiguous zero seed. |
 | V2 | Validates the saved artifact inventory and SHA-256. Explicit zero and named seeds are supported. |
 | Train 1.0.4 | Supply the completed model ID for replay. Old records remain readable. |
+| Runtime 1.0.4 | Loaded API and lock versions are captured separately. |
 | Runtime 1.0.4-RC1 | Strict capture requires a verified provider version in the lock. |
 
 ## Data 1.0.4

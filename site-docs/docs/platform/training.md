@@ -9,9 +9,9 @@ was verified on JDK 21 with macOS arm64, DJL 0.39.0 and PyTorch CPU 2.7.1.
 ## Install from Maven
 
 Use [CortexJ Maven](https://okostiukevych.github.io/CortexJ-maven/) and
-import `io.cortexj:cortexj-bom:1.0.4-RC7` or pin each Train module at
-`1.0.4`. The BOM manages Data, Experiments, Lab, Train, Tensor and Research at 1.0.4 and retains
-Runtime dependencies at 1.0.4-RC1.
+import `io.cortexj:cortexj-bom:1.0.4` or pin each Train module at
+`1.0.4`. The BOM manages Runtime, Data, Train, Tensor and Research at 1.0.4
+and Experiments and Lab at 1.0.5.
 
 - Add `io.cortexj:cortexj-train-api` and `io.cortexj:cortexj-train-peft`.
 - For DJL add `cortexj-train-djl`, the PyTorch engine and its native CPU

@@ -6,23 +6,25 @@ runtime they name — no global flag surface, no cross-runtime leakage.
 ## Passing options
 
 ```java
-ExecutionRequest request = ExecutionRequest.builder(ModelReference.of("./model.gguf"))
-        .option("llamacpp", "gpuLayers", 99)     // runtime id -> option -> value
+RuntimeOptions options = RuntimeOptions.forRuntime("llamacpp")
+        .put("gpuLayers", 0)
+        .build();
+ExecutionRequest request = ExecutionRequest.builder(ModelReference.ofFile("./model.gguf"))
+        .runtimeOptions(options)
         .build();
 
 try (ModelHandle model = platform.models().load(request)) {
-    // the planner passes {"llamacpp": {"gpuLayers": 99}} to that runtime only
+    // the planner passes {"llamacpp": {"gpuLayers": 0}} to that runtime only
 }
 ```
 
-Unknown options are rejected by the target runtime with a typed error — options
-are allowlisted per provider, never silently ignored.
+Use the provider ID shown by `runtimes`. Each provider interprets its own options.
 
 ## llamacpp
 
 | Option | Type | Meaning |
 |---|---|---|
-| `gpuLayers` | int | maps to `--n-gpu-layers` (`99` = offload everything on Metal/CUDA). Anything but this option is rejected — the provider does not guess server flags |
+| `gpuLayers` | int | `0` selects CPU. A positive layer count requires a detected accelerator and conflicts with a CPU-only request. |
 
 Notes:
 
@@ -49,6 +51,18 @@ No user-facing options today — the providers derive everything (auxiliary
 inputs, tokenizer) from the model directory. Embedding request caps are
 platform-level, not runtime options: see
 [capabilities](../concepts/capabilities.md#embeddings).
+
+## Additional providers in 1.0.4
+
+| Provider | Options |
+|---|---|
+| `ollama` | `model` overrides the served name, `numCtx` sets the context size and `keepAlive` controls how long the model stays loaded. |
+| `triton` | `model` selects the served model. `inputName` defaults to `text_input`. |
+| `mlx`, `openvino` | `model` overrides the model name. |
+| `executorch` | `tokenizerPath` points to the tokenizer for the selected `.pte` model. |
+
+See [runtime setup](../concepts/runtimes.md) for ONNX GenAI bindings,
+LiteRT and ExecuTorch runners, and HTTP endpoint configuration.
 
 ## Related pages
 

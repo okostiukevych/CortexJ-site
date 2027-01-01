@@ -16,7 +16,13 @@ Every verified setting in one table. Priority chain:
 | Trust policy | — | — | `.trustPolicy(TrustPolicy.*)` | `ALLOW_UNSIGNED_WITH_WARNING` is the default; see [trust policies](../production.md#trust-policies) |
 | Execution policy | — | — | `.executionPolicy(...)` | Soft scoring / rejection; never overrides hard constraints |
 | Executor | — | — | `.executor(...)` | Injected `ExecutorService`, closed with the platform; no uncontrolled threads |
-| Allow remote runtime | — | — | `.allowRemoteRuntime(true)` | Required for the `openai-remote` provider |
+| Allow remote runtime | — | — | `.allowRemoteRuntime(true)` | Required for `openai-remote`, `ollama`, `triton` and `openvino` |
+| Ollama | `cortexj.ollama.host` | `CORTEXJ_OLLAMA_HOST` or `OLLAMA_HOST` | — | Defaults to `http://127.0.0.1:11434` |
+| Triton | `cortexj.triton.url` | `CORTEXJ_TRITON_URL` | — | Optional `CORTEXJ_TRITON_API_KEY` |
+| OpenVINO Model Server | `cortexj.openvino.url` | `CORTEXJ_OPENVINO_URL` | — | Optional `CORTEXJ_OPENVINO_API_KEY` |
+| MLX | `cortexj.mlx.server` | `CORTEXJ_MLX_SERVER` | — | Path to `mlx_lm.server` |
+| LiteRT | `cortexj.litert.bin` | `CORTEXJ_LITERT_BIN` | — | Path to `litert_lm_main` |
+| ExecuTorch | `cortexj.executorch.bin` | `CORTEXJ_EXECUTORCH_BIN` | — | Path to a compatible `llama_main` |
 | Max artifact bytes | `cortexj.download.max.bytes` | `CORTEXJ_MAX_ARTIFACT_BYTES` | `.maxArtifactBytes(long)` | Enforced **inside** the byte-stream copy loop — a server lying about `Content-Length` cannot stream past the cap |
 | Memory limit | `cortexj.memory.limit.bytes` | `CORTEXJ_MEMORY_LIMIT_BYTES` | `.memoryLimitBytes(long)` | Hard planning + load-time memory ceiling |
 | Download pool | `cortexj.download.width`, `cortexj.download.queue` | — | — | Short-download executor; saturation fails queued downloads typed |

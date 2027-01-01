@@ -101,7 +101,10 @@ java -jar cortexj-cli-1.0.4.jar eval suite.yaml --model "$CANDIDATE" --store ./r
 ```
 
 Use JDK 17+ and a text generation model. The [evaluation guide](platform/guardrails-eval-protocols.md#evaluation)
-includes a suite, dataset, exit codes and setup for Parquet.
+includes a suite, dataset and exit codes. JSONL works with the standard CLI.
+For Parquet, add `cortexj-cli-parquet-1.0.4.jar` to the classpath alongside
+`cortexj-cli-1.0.4.jar`. Keep both versions identical. See the
+[download and launch commands](migration.md#2-check-the-cli-and-device-selection).
 
 ## Training
 

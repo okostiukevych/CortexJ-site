@@ -11,12 +11,14 @@ can use a scalar projection worker. DJL decoder tests run on JDK 21.
 
 [Experiments 1.0.4](experiments.md) preserves run inputs, metrics and verified local copies on JDK 17+.
 
+[Lab and Notebook 1.0.4](lab.md) runs JShell on JDK 17+ with an optional Jupyter kernel.
+
 ## The tracks
 
 | Track | Modules today | Maturity |
 |---|---|---|
 | Runtime / inference | `cortexj-api` … `cortexj-server`, CLI | stable |
-| Lab / Notebook | `cortexj-lab-api` (JShell session), `cortexj-notebook` (Jupyter kernel) | incubating |
+| [Lab / Notebook](lab.md) | `cortexj-lab-api` (JShell session), `cortexj-notebook` (Jupyter kernel) | **stable 1.0.4** |
 | [Data](data.md) | `cortexj-data-api` + CSV, JSONL, JDBC, Parquet, Arrow, DuckDB, Tablesaw and Tribuo | **stable 1.0.4** |
 | [Experiments](experiments.md) | `cortexj-experiments-api`, `cortexj-experiments-local` | **stable 1.0.4** |
 | [Training & PEFT](training.md) | CPU F32 LoRA, DJL decoder, Remote scalar projections | **stable 1.0.4** |

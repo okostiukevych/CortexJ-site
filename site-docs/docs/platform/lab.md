@@ -1,6 +1,6 @@
 # Lab & Notebook
 
-Lab is **incubating**. A full JDK 17 or later runs Java cells in JShell.
+Lab and Notebook are **stable at 1.0.4** under [ADR-042](https://github.com/okostiukevych/CortexJ/blob/main/docs/adr/ADR-042-lab-notebook-promotion.md). A full JDK 17 or later runs Java cells in JShell.
 The optional Notebook adapter connects a Jupyter frontend to that session.
 The kernel and renderers run entirely on the JVM.
 
@@ -8,9 +8,10 @@ The kernel and renderers run entirely on the JVM.
 
 Configure [CortexJ Maven](https://okostiukevych.github.io/CortexJ-maven/)
 and import the [platform BOM](data.md#read-a-csv-and-split-the-rows).
-For the published RC6 BOM, Lab and Notebook resolve to 1.0.4-RC1.
-The corrections tracked in [#207](https://github.com/okostiukevych/CortexJ/issues/207)
-are under development. Use a source build to test them.
+BOM `1.0.4-RC7` selects Lab and Notebook 1.0.4. You can also pin the two
+modules at `1.0.4` directly. Runtime and Eval stay at `1.0.4-RC1`.
+When upgrading from RC1, regenerate exported projects to pick up the
+comment and null handling fixes. Schema 1 manifests remain readable.
 
 - For JShell evaluation and display, add `io.cortexj:cortexj-lab-api`.
 - For the kernel, add `io.cortexj:cortexj-notebook`. It includes Lab API.
@@ -44,7 +45,7 @@ model handles and the platform when you finish using them.
 
 In a Java cell, pass a [Frame](data.md) to
 `io.cortexj.lab.Displayable.table(frame).toWireToken()`.
-The source build includes an escaped HTML table and a plain text fallback.
+The result includes an escaped HTML table and a plain text fallback.
 The following standalone cell renders a matrix as SVG.
 
 ```java
@@ -53,7 +54,7 @@ io.cortexj.lab.ChartRenderer.matrixHeatmapSvg("Weights", new double[][]{{0.1, 0.
 
 The host can queue a completed run's metrics with
 `lab.display(ChartRenderer.experimentChartSvg(record))` before execution.
-Use numeric samples. The source build limits inline display content to
+Use numeric samples. Lab limits inline display content to
 1 MiB. Only run trusted notebooks and render trusted raw HTML or SVG.
 
 ## Capture and export
@@ -74,8 +75,13 @@ try (var lab = io.cortexj.lab.LabSession.create()) {
 Review the files, configure the CortexJ Maven repository for the generated
 project or install the matching source build, then run
 `mvn -f demo/pom.xml test`. The test executes the exported program.
-Use a fresh directory and an explicit Java cell list for snippets that
-depend on excluded cells, JShell temporaries or custom dependencies.
+Use a fresh directory. Automatic export keeps successful public history.
+It excludes silent, failed and interrupted cells, user expressions and
+requests with `store_history=false`. Standalone expressions run once.
+Trailing comments are preserved and null values print as `null`.
+Use the explicit cell list for sessions that depend on excluded cells or
+JShell temporaries. Declare extra dependencies in the generated POM.
+Model files and native runtimes must be available on the target machine.
 
 ## Connect a frontend
 
@@ -87,5 +93,5 @@ closes its session. The host owns the connection file and directory.
 
 The [kernel profile](https://github.com/okostiukevych/CortexJ/blob/main/lab/README.md)
 covers Jupyter 5.3 execution, completion, output, cooperative interrupt
-and shutdown. Native calls may need process isolation. Interactive stdin
+and shutdown. Each output stream buffers up to 1 MiB per execution. Native calls may need process isolation. Interactive stdin
 and automatic frontend installation remain outside this profile.

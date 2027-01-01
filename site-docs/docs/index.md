@@ -41,7 +41,7 @@ chosen execution path was selected.
     seeded splits and v2 fingerprints on JDK 17+.
 - **[Experiments 1.0.4](platform/experiments.md)** — capture replay inputs,
     metrics and verified local artifacts on JDK 17+.
-- **[Lab and Notebook](platform/lab.md)** — incubating.
+- **[Lab and Notebook 1.0.4](platform/lab.md)** — run Java cells in JShell or Jupyter and export a Maven project.
 
 ## Where to go next
 

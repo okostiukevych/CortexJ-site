@@ -4,6 +4,21 @@ CortexJ follows semantic versioning. The Runtime contract surface is split into 
 with the boundary between them enforced by JPMS module boundaries and the `jpms`
 build profile (multi-release module-info jars).
 
+## Lab and Notebook 1.0.4
+
+[ADR-042](https://github.com/okostiukevych/CortexJ/blob/main/docs/adr/ADR-042-lab-notebook-promotion.md) stabilizes the following public types on a full JDK 17+.
+
+| Package | Stable types |
+| --- | --- |
+| `io.cortexj.lab` | `LabSession`, `SnippetResult`, `EnvironmentDescriptor`, `EnvironmentManifest`, `Displayable`, `ChartRenderer` |
+| `io.cortexj.notebook` | `JupyterKernel`, `WireMessage` |
+
+The optional kernel owns its session. The host owns the connection file.
+The Jupyter 5.3 profile covers execution, completion, rich displays,
+cooperative interruption and shutdown. Schema 1 manifests and Java 17
+export follow the [documented limits](https://github.com/okostiukevych/CortexJ/blob/main/docs/adr/ADR-042-lab-notebook-promotion.md#stable-contract).
+Both artifacts use the 1.0.4 japicmp baseline.
+
 ## Experiments 1.0.4
 
 [ADR-041](https://github.com/okostiukevych/CortexJ/blob/main/docs/adr/ADR-041-experiments-promotion.md) covers the public `io.cortexj.experiments` API,
@@ -102,11 +117,12 @@ the TCK. The binary checks include experimental components. The guarantees
 above apply only to the specified surfaces.
 
 ```sh
-mvn -B -Pcompat verify -pl api,spi,model,planner,experiments/experiments-api,experiments/experiments-local,data/data-api,data/data-csv,data/data-json,data/data-jdbc,data/data-parquet,data/data-arrow,data/data-duckdb,data/data-tribuo,data/data-tablesaw,tensor/autograd,tensor/tensor-vector,tensor/tensor-libtorch,tck/tensor,tck/train,train/train-djl,train/train-remote,train/train-experiments,train/train-multinode,research/nn,research/research -am \
+mvn -B -Pcompat verify -pl api,spi,model,planner,lab/lab-api,lab/notebook,experiments/experiments-api,experiments/experiments-local,data/data-api,data/data-csv,data/data-json,data/data-jdbc,data/data-parquet,data/data-arrow,data/data-duckdb,data/data-tribuo,data/data-tablesaw,tensor/autograd,tensor/tensor-vector,tensor/tensor-libtorch,tck/tensor,tck/train,train/train-djl,train/train-remote,train/train-experiments,train/train-multinode,research/nn,research/research -am \
   -Dcortexj.compat.skip=false -Dcortexj.api.baseline=1.0.3
 ```
 
 Both Research modules use the published 1.0.4 baseline. CI removes
+`LabSession.isClosed()`, `JupyterKernel.controlPort()`,
 `RetentionPolicy.keepLast(int)`, `LocalExperimentStore.root()`,
 `Fingerprint.sha256Hex(String)`, `ArrowFrame.readStream(InputStream)`,
 `TrainingPlan.evaluation()`, `Tensor.isView()`, `ExperimentBundle.checksumPresent()`
@@ -118,4 +134,4 @@ report `METHOD_REMOVED` for each.
 - Internal packages and implementation details (module-info exports keep them
     encapsulated).
 - Experimental SPI until promoted.
-- Platform features outside the published Runtime, Data, Experiments, Tensor, Train and Research contracts.
+- Platform features outside the published Runtime, Data, Experiments, Lab, Tensor, Train and Research contracts.

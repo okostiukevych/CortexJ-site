@@ -39,6 +39,18 @@ means a new row with declared viable providers, and the KPI harness settles
 whether the planner agrees. If you find a real-world combination the planner
 handles badly, the fix starts with adding the row to the matrix.
 
+## Lab and Notebook 1.0.4
+
+[Lab](../platform/lab.md) requires a full JDK 17 or later. Import BOM
+`1.0.4-RC7` for both artifacts. Python is optional for Java execution.
+
+| Workflow | Verified configuration |
+| --- | --- |
+| JShell session and Maven export | JDK 17, 21 and 25 on macOS |
+| Java wire conformance, cancellation and exported Maven test | Linux, macOS and Windows on JDK 25 |
+| Independent Jupyter client | `jupyter_client` 8.10.0 with the Java kernel |
+| Environment and experiment capture | Schema 1 manifests and Experiments 1.0.4 |
+
 ## Experiments 1.0.4
 
 [Experiments](../platform/experiments.md) requires JDK 17+ and a local

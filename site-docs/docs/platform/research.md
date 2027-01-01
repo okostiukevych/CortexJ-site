@@ -8,8 +8,8 @@ and run layers on [CPU or Vector](tensor.md).
 ## Install from Maven
 
 Add these sections to a Maven project targeting Java 21 or later.
-The [BOM](https://okostiukevych.github.io/CortexJ-maven/io/cortexj/cortexj-bom/1.0.4-RC6/cortexj-bom-1.0.4-RC6.pom)
-selects Research, NN, Data, Experiments, Tensor and Train 1.0.4. You can omit the NN
+The [BOM](https://okostiukevych.github.io/CortexJ-maven/io/cortexj/cortexj-bom/1.0.4-RC7/cortexj-bom-1.0.4-RC7.pom)
+selects Research, NN, Data, Experiments, Lab, Tensor and Train 1.0.4. You can omit the NN
 and CPU dependencies for a cards-only application.
 
 ```xml
@@ -24,7 +24,7 @@ and CPU dependencies for a cards-only application.
     <dependency>
       <groupId>io.cortexj</groupId>
       <artifactId>cortexj-bom</artifactId>
-      <version>1.0.4-RC6</version>
+      <version>1.0.4-RC7</version>
       <type>pom</type>
       <scope>import</scope>
     </dependency>

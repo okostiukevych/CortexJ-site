@@ -11,3 +11,8 @@ svg{display:block;width:20px;height:20px;flex:none}
 .skip:focus{top:10px}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}*{transition:none!important;animation:none!important}}
+
+.line-wrap{display:grid;place-items:center;margin-left:auto;margin-right:8px;width:34px;height:34px;color:var(--muted);border-radius:6px}
+.line-wrap svg{width:17px;height:17px}
+.line-wrap:hover,.line-wrap[aria-pressed=true]{color:var(--ice);background:color-mix(in srgb,var(--ice) 10%,transparent)}
+pre.wrapped,pre.wrapped code{white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal}

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120" fill="none" stroke="#6cdef8" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5">
+<defs>
+ <linearGradient id="glass" x2=".7" y2="1"><stop stop-color="#22728c"/><stop offset="1" stop-color="#091724" stop-opacity=".87"/></linearGradient>
+ <linearGradient id="edge" x2=".85" y2="1"><stop stop-color="#f2ffff"/><stop offset=".5" stop-color="#54dfff"/><stop offset="1" stop-color="#1483bc"/></linearGradient>
+ <linearGradient id="warm" x2=".7" y2="1"><stop stop-color="#ffda83"/><stop offset="1" stop-color="#ec850c"/></linearGradient>
+ <radialGradient id="shine"><stop stop-color="#119dc5" stop-opacity=".26"/><stop offset="1" stop-color="#0081b6" stop-opacity="0"/></radialGradient>
+</defs>
+<ellipse fill="url(#shine)" stroke="none" cx="80" cy="63" rx="79" ry="56"/>
+<path d="M10 65l13 6m7 4 47 24 68-34M7 77l40 20M115 91l32-16M34 37l47-23 48 24" stroke="#8cefff" fill="none" stroke-width="1" opacity="0.36"/>
+<circle cx="21" cy="73" r="1.5" fill="#8cefff" stroke="none"/>
+<circle cx="135" cy="82" r="1.5" fill="#8cefff" stroke="none"/>
+<ellipse cx="80" cy="59" rx="54" ry="19" transform="rotate(-35 80 59)" stroke="url(#edge)" stroke-width="2"/>
+<ellipse cx="80" cy="59" rx="54" ry="19" transform="rotate(25 80 59)" stroke="url(#edge)" stroke-width="2"/>
+<ellipse cx="80" cy="59" rx="54" ry="19" transform="rotate(85 80 59)" stroke="url(#edge)" stroke-width="2"/>
+<circle cx="80" cy="59" r="19.2" fill="#ffb73124" stroke="none"/>
+<circle cx="80" cy="59" r="8" fill="#ffc052" stroke="none"/>
+<circle cx="80" cy="59" r="3.6" fill="#fff7c4" stroke="none"/>
+<circle cx="124" cy="28" r="7.199999999999999" fill="#ffb73124" stroke="none"/>
+<circle cx="124" cy="28" r="3" fill="#ffc052" stroke="none"/>
+<circle cx="124" cy="28" r="1.35" fill="#fff7c4" stroke="none"/>
+<circle cx="75" cy="7" r="7.199999999999999" fill="#ffb73124" stroke="none"/>
+<circle cx="75" cy="7" r="3" fill="#ffc052" stroke="none"/>
+<circle cx="75" cy="7" r="1.35" fill="#fff7c4" stroke="none"/>
+<circle cx="120" cy="88" r="7.199999999999999" fill="#ffb73124" stroke="none"/>
+<circle cx="120" cy="88" r="3" fill="#ffc052" stroke="none"/>
+<circle cx="120" cy="88" r="1.35" fill="#fff7c4" stroke="none"/>
+</svg>

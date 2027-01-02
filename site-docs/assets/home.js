@@ -18,7 +18,7 @@ const providers=[
 ['OpenAI-compatible API','Hosted or self-managed inference servers','server','openai-compatible-remote'],
 ['LiteRT','On-device inference with LiteRT-LM','edge','google-litert-litert-lm'],
 ['ExecuTorch','Portable PyTorch models in .pte format','edge','meta-executorch']];
-$('.runtime-list').innerHTML=providers.map(([name,desc,type,id],i)=>'<a data-type="'+type+'" class="entry" href="'+docs+'concepts/runtimes/#'+id+'"><span class="index">'+String(i+1).padStart(2,'0')+'</span><div><strong>'+name+'</strong><small>'+desc+'</small></div>'+arrow+'</a>').join('');
+$('.runtime-list').innerHTML=providers.map(([name,desc,type,id],i)=>'<a data-type="'+type+'" class="entry" href="'+docs+'concepts/runtimes/#'+id+'"><span class="index">'+String(i+1).padStart(2,'0')+'</span><div><strong>'+name+'</strong><small>'+desc+'</small></div><span class="environment"><svg aria-hidden="true"><use href="#'+type+'"/></svg>'+type+'</span>'+arrow+'</a>').join('');
 $$('.chips button').forEach(btn=>btn.onclick=()=>{
  $$('.chips button').forEach(b=>b.setAttribute('aria-pressed',btn===b));
  $$('.entry').forEach(el=>el.hidden=btn.dataset.filter!=='all'&&el.dataset.type!==btn.dataset.filter)
@@ -56,3 +56,8 @@ $('#copy').onclick=async()=>{
  }
  $('#copy span').textContent=ok?'Copied':'Selected';clearTimeout(timer);timer=setTimeout(()=>$('#copy span').textContent='Copy',2100)
 }
+
+$('.line-wrap').onclick = event => {
+  const wrapped = $('#content').classList.toggle('wrapped');
+  event.currentTarget.setAttribute('aria-pressed', wrapped);
+};

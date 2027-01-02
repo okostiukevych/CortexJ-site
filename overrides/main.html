@@ -10,7 +10,9 @@
 <title>{{ page.title|e }} · CortexJ Docs</title>
 <meta name="description" content="{{ (page.meta.description or config.site_description)|e }}">
 <link rel="canonical" href="{{ page.canonical_url }}">
-<link rel="icon" href="{{ assets }}cortexj-brain-mark.png">
+<link rel="icon" href="{{ 'favicon.svg'|url }}">
+<meta property="og:image" content="{{config.site_url}}og-image.png">
+<meta name="twitter:card" content="summary_large_image">
 <script>try{if(localStorage.getItem('cj-palette')==='light') document.documentElement.dataset.theme='light'}catch{}</script>
 <link rel="stylesheet" href="{{ assets }}brand.css">
 <link rel="stylesheet" href="{{ assets }}docs.css">
@@ -19,20 +21,21 @@
 <body>
 <svg hidden style="display:none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
 <defs>
-<symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h12"/></symbol>
-<symbol id="i-search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
-<symbol id="i-out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
-<symbol id="i-next" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
-<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/></symbol>
-<symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z"/></symbol>
-<symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/></symbol>
-<symbol id="i-doc" viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5zM13 3v6h6M9 13h6m-6 4h4"/></symbol>
-<symbol id="i-close" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5l14 14"/></symbol>
-<symbol id="i-stack" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5-10-5zm0 5 10 5 10-5M2 17l10 5 10-5"/></symbol>
-<symbol id="i-command" viewBox="0 0 24 24"><path d="M3 5l7 7-7 7m10 0h8"/></symbol>
-<symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></symbol>
-<symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8L20 9h-8z"/></symbol>
-<symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 3h9l10 10-9 9L3 12z"/><circle cx="8" cy="8" r="1"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 18h12"/><path d="M3 12h13m4 0h1" stroke="var(--spark, currentColor)"/></g></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Z"/><path d="M15 15l6 6M7 10q0-3 3-3" stroke="var(--spark, currentColor)"/></g></symbol>
+<symbol id="i-out" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 18.75 18.75 5M8 5h10.75v10.75"/></g></symbol>
+<symbol id="i-next" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2.75 12h18m-6.5-6.5 6.5 6.5-6.5 6.5"/></g></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2"/><path d="M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M19 5l-1.4 1.4" stroke="var(--spark, currentColor)"/></g></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3a9 9 0 1 0 10 11A8 8 0 0 1 11 3Z"/><path d="M18 3v5m-2.5-2.5h5" stroke="var(--spark, currentColor)"/></g></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16H3V3h13v3"/><path d="M8 8h10l3 3v10H8z" stroke="var(--spark, currentColor)"/></g></symbol>
+<symbol id="i-doc" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3h11l5 5v13H4ZM15 3v5h5"/><path d="M8 12h8m-8 4h5" stroke="var(--spark, currentColor)"/></g></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 5.5l13 13M5.5 18.5l13-13"/></g></symbol>
+<symbol id="i-stack" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8l10-5 10 5-10 5ZM2 16l10 5 10-5"/><path d="M2 12l10 5 10-5" stroke="var(--spark, currentColor)"/></g></symbol>
+<symbol id="i-command" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h20v16H2Z"/><path d="M6 9l3.5 3L6 15m6 0h5" stroke="var(--spark, currentColor)"/></g></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4q6-1 9 2 3-3 9-2v15q-6-1-9 2-3-3-9-2z"/><path d="M12 6v15m-6-12 3 .5m6 0 3-.5" stroke="var(--spark, currentColor)"/></g></symbol>
+<symbol id="i-bolt" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15 15 2l-2 8h7L9 22l2-7Z"/><path d="M3 6h3m12 12h3" stroke="var(--spark, currentColor)"/></g></symbol>
+<symbol id="i-tag" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h11l9 9-9 9-11-11ZM7 8h.1"/><path d="M14 9l-6 6" stroke="var(--spark, currentColor)"/></g></symbol>
+<symbol id="i-wrap" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18M3 11h14a3.5 3.5 0 0 1 0 7h-6m-8 0h3"/><path d="M14 15l-3 3 3 3" stroke="var(--spark,currentColor)"/></g></symbol>
 </defs></svg>
 <a class="skip" href="#article">Skip to content</a>
 <header class="mast">
@@ -65,14 +68,24 @@
  {% if page.toc %}
  <details class="compact-toc"><summary>On this page</summary><div data-outline></div></details>
  {% endif %}
- <article class="prose{% if overview %} overview{% endif %}">{{ page.content }}</article>
+ {% set topic = page.url.rstrip('/').split('/')[-1] %}
+ {% set figures = {
+   'docs':'engine', 'platform':'platform', 'quickstart':'jvm', 'installation':'model',
+   'models':'model', 'planner':'routing', 'runtimes':'remote', 'production':'seal',
+   'data':'data', 'experiments':'experiments', 'research':'research', 'lab':'lab',
+   'training':'training', 'tensor':'tensor', 'performance':'experiments', 'cli':'lab',
+   'hardware':'tensor', 'integrations':'routing', 'error-codes':'inspect'
+ } %}
+ <article class="prose{% if overview %} overview{% endif %}">
+ {% if topic in figures %}<img class="topic-art" alt="" src="{{assets}}figures/{{figures[topic]}}.svg">{% endif %}
+ {{ page.content }}</article>
  <div class="meta"><a href="{{ page.canonical_url }}">Permalink {{icon('out')}}</a><a href="https://github.com/okostiukevych/CortexJ-site/blob/main/site-docs/{{page.file.src_uri}}">View source {{icon('out')}}</a></div>
  <nav class="pager" aria-label="Page navigation">
  {% if page.previous_page %}<a rel="prev" href="{{page.previous_page.url|url}}"><span>{{icon('next')}} Previous</span>{{page.previous_page.title|e}}</a>{% endif %}
  {% if page.next_page %}<a rel="next" href="{{page.next_page.url|url}}"><span>Next {{icon('next')}}</span>{{page.next_page.title|e}}</a>{% endif %}
  </nav>
 </main>
-<aside class="rail"><div>On this page</div><nav aria-label="On this page" data-outline></nav><a class="back" href="#article">↑ &nbsp; Back to top</a></aside>
+<aside class="rail"><div>On this page</div><nav aria-label="On this page" data-outline></nav><a class="back" href="#article">{{icon('next')}} Back to top</a></aside>
 </div>
 <dialog id="search" aria-label="Search documentation">
  <div class="search-entry">{{icon('search')}}<input type="search" id="query" placeholder="Search guides, APIs and commands" aria-label="Search" autocomplete="off"><button aria-label="Close search" class="square" id="cancel">{{icon('close')}}</button></div>

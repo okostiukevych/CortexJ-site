@@ -1,8 +1,22 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Page not found · CortexJ</title>
+<link rel="icon" href="{{ config.site_url }}favicon.svg">
 <link rel="stylesheet" href="{{config.site_url}}assets/brand.css">
-<style>main{margin:16vh auto;max-width:760px;padding:24px}h1{font:600 clamp(48px,8vw,80px)/1.1 Man;letter-spacing:-.05em}a{color:var(--gold);margin-right:28px}img{width:154px}p{color:var(--muted);margin-bottom:30px}</style></head>
-<body><main><a href="{{config.site_url}}"><img src="{{config.site_url}}assets/cortexj-brand-logo.png" alt="CortexJ"></a>
+<style>
+main{margin:12vh auto;max-width:890px;padding:24px}
+h1{font:600 clamp(39px,6vw,70px)/1.1 Man;letter-spacing:-.05em;margin:60px 0 16px}
+p{color:var(--muted);margin-bottom:34px}
+a{color:var(--gold);margin-right:20px;display:inline-block}
+.art{width:min(28vw,235px);float:right;margin-top:5%}
+@media(max-width:650px){main{margin-top:4vh}.art{float:none;display:block;width:160px;margin-top:48px}h1{margin-top:18px}}
+</style></head>
+<body><main>
+<a href="{{config.site_url}}"><img width="148" src="{{config.site_url}}assets/cortexj-brand-logo.png" alt="CortexJ"></a>
+<img class="art" alt="" src="{{config.site_url}}assets/figures/routing.svg">
 <h1>404 · Page not found</h1><p>Try a search in the documentation or return to the homepage.</p>
-<a href="{{config.site_url}}docs/">Documentation →</a><a href="{{config.site_url}}">Home →</a></main></body></html>
+<a href="{{config.site_url}}docs/">Documentation →</a><a href="{{config.site_url}}">Home →</a>
+</main></body></html>

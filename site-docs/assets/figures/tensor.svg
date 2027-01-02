@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120" fill="none" stroke="#6cdef8" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5">
+<defs>
+ <linearGradient id="glass" x2=".7" y2="1"><stop stop-color="#22728c"/><stop offset="1" stop-color="#091724" stop-opacity=".87"/></linearGradient>
+ <linearGradient id="edge" x2=".85" y2="1"><stop stop-color="#f2ffff"/><stop offset=".5" stop-color="#54dfff"/><stop offset="1" stop-color="#1483bc"/></linearGradient>
+ <linearGradient id="warm" x2=".7" y2="1"><stop stop-color="#ffda83"/><stop offset="1" stop-color="#ec850c"/></linearGradient>
+ <radialGradient id="shine"><stop stop-color="#119dc5" stop-opacity=".26"/><stop offset="1" stop-color="#0081b6" stop-opacity="0"/></radialGradient>
+</defs>
+<ellipse fill="url(#shine)" stroke="none" cx="80" cy="63" rx="79" ry="56"/>
+<path d="M10 65l13 6m7 4 47 24 68-34M7 77l40 20M115 91l32-16M34 37l47-23 48 24" stroke="#8cefff" fill="none" stroke-width="1" opacity="0.36"/>
+<circle cx="21" cy="73" r="1.5" fill="#8cefff" stroke="none"/>
+<circle cx="135" cy="82" r="1.5" fill="#8cefff" stroke="none"/>
+<path d="M36 36l44 22.0 44 -22.0v44l-44 22.0 -44 -22.0z" stroke="url(#edge)" fill="url(#glass)" stroke-width="1.5" opacity="1"/>
+<path d="M80 58.0v44" stroke="#8cefff" fill="none" stroke-width="1.5" opacity="1"/>
+<path d="M36 36l44 -22.0 44 22.0 -44 22.0z" stroke="#8cefff" fill="url(#glass)" stroke-width="1.5" opacity="1"/>
+<path d="M47.0 30.5l44 22.0M113.0 30.5l-44 22.0" stroke="#8cefff" fill="none" stroke-width="0.8" opacity="0.63"/>
+<path d="M58.0 25.0l44 22.0M102.0 25.0l-44 22.0" stroke="#8cefff" fill="none" stroke-width="0.8" opacity="0.63"/>
+<path d="M69.0 19.5l44 22.0M91.0 19.5l-44 22.0" stroke="#8cefff" fill="none" stroke-width="0.8" opacity="0.63"/>
+<path d="M36 47l44 22 44-22M47 41.5v44M113 41.5v44" stroke="#8cefff" fill="none" stroke-width="0.9" opacity="0.8"/>
+<path d="M36 58l44 22 44-22M58 47.0v44M102 47.0v44" stroke="#8cefff" fill="none" stroke-width="0.9" opacity="0.8"/>
+<path d="M36 69l44 22 44-22M69 52.5v44M91 52.5v44" stroke="#8cefff" fill="none" stroke-width="0.9" opacity="0.8"/>
+<path d="M69 53l44-22 11 5-44 22v44l-11-5z" stroke="#ffc052" fill="#ffb3269c" stroke-width="1.5" opacity="1"/>
+<circle cx="80" cy="58" r="7.199999999999999" fill="#ffb73124" stroke="none"/>
+<circle cx="80" cy="58" r="3" fill="#ffc052" stroke="none"/>
+<circle cx="80" cy="58" r="1.35" fill="#fff7c4" stroke="none"/>
+</svg>

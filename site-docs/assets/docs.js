@@ -44,7 +44,7 @@
     const banner = node('div'), shortcuts = node('div');
     banner.className = 'overview-banner';
     shortcuts.className = 'shortcuts';
-    banner.append($('h1', article), $('p', article));
+    banner.append($('.topic-art', article), $('h1', article), $('p', article));
     for (const [id, label, path] of [['bolt','Installation','installation'],['command','Quickstart','quickstart']]) {
       const link = node('a');
       link.className = 'shortcut';
@@ -53,6 +53,12 @@
       shortcuts.append(link);
     }
     article.prepend(banner, shortcuts);
+  }
+  else if ($('.topic-art', article)) {
+    const head = node('div');
+    head.className = 'article-heading';
+    head.append($('h1', article), $('.topic-art', article));
+    article.prepend(head);
   }
   all('table', article).forEach(table => {
     const wrap = node('div');
@@ -87,7 +93,16 @@
       clearTimeout(timer);
       timer = setTimeout(() => $('span', copy).textContent = 'Copy', 2000);
     };
-    bar.append(node('span',language), copy);
+    const label = node('span',language);
+    label.insertAdjacentHTML('afterbegin', icon('command'));
+    const wrap = node('button');
+    wrap.className = 'line-wrap';
+    wrap.innerHTML = icon('wrap');
+    wrap.title = 'Wrap long lines';
+    wrap.setAttribute('aria-label', wrap.title);
+    wrap.setAttribute('aria-pressed', 'false');
+    wrap.onclick = () => wrap.setAttribute('aria-pressed', pre.classList.toggle('wrapped'));
+    bar.append(label, wrap, copy);
     pre.before(bar);
   });
   const headings = all('h2[id],h3[id]', article);
